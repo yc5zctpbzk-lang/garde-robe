@@ -536,7 +536,7 @@ async function startSync(){if(!FB){setS('local');return}if(FS||LOADING)return;LO
   const app=a.initializeApp(Object.assign({},FB,location.hostname===SITE?{authDomain:SITE}:{}));FA=b;AU=b.getAuth(app);DB=c.getFirestore(app);FS=c;AU.languageCode='fr';
  }catch(e){LOADING=false;setS(known?'err':'local');return}
  LOADING=false;FA.getRedirectResult(AU).catch(authErr);
- FA.onAuthStateChanged(AU,u=>{if(LIS){LIS();LIS=null}clearTimeout(qT);clearTimeout(rT);USER=u;SEEN=null;BASE=null;if(!u){setS('local',SMSG);return}
+ FA.onAuthStateChanged(AU,u=>{if(LIS){LIS();LIS=null}clearTimeout(qT);clearTimeout(rT);USER=u;SEEN=null;BASE=null;dockPage();if(!u){setS('local',SMSG);return}
   try{const x=JSON.parse(localStorage.getItem('gr-base')||'null');if(x&&x.uid===u.uid)BASE=x.d}catch(e){}
   setS('wait');syncNow()})}
 function authErr(e){const c=(e&&e.code)||'';if(/popup-closed|cancelled-popup|user-cancelled/.test(c))return;
@@ -545,6 +545,9 @@ function authErr(e){const c=(e&&e.code)||'';if(/popup-closed|cancelled-popup|use
    Le navigateur déjà connecté donne un code Google (1 heure), l'appli du Dock l'utilise. Rien ne passe par un serveur à nous. */
 const INAPP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,TACTILE=matchMedia('(pointer: coarse)').matches;
 const cHead='<span class="id" style="font-weight:800;color:var(--mute)">Appli du Dock</span>';
+/* adresse directe : …/garde-robe/#dock */
+function dockPage(){if(location.hash!=='#dock'||INAPP)return;show(USER?`${cHead}<h3>Connecter l'appli du Dock</h3><p class="note">Touche le bouton et choisis ton compte Google. Tu auras un code à copier, puis à coller dans l'appli.</p><button type="button" class="zf" data-sy="cout">Créer le code</button>`:`${cHead}<h3>Connecte-toi d'abord ici</h3><p class="note">Ce navigateur n'est pas connecté. Connecte-toi, la suite s'affichera toute seule.</p><button type="button" class="zf" data-sy="in">Se connecter avec Google</button>`)}
+addEventListener('hashchange',()=>{if(FA)setTimeout(dockPage,0)});
 async function codeOut(){const p=new FA.GoogleAuthProvider();p.setCustomParameters({login_hint:USER.email||''});let c;
  try{const x=await FA.signInWithPopup(AU,p);c=FA.GoogleAuthProvider.credentialFromResult(x)}catch(e){authErr(e);return}
  if(!c||!(c.idToken||c.accessToken)){authErr({code:'code-absent'});return}
@@ -569,7 +572,7 @@ function syncUI(){const T={local:FB?'Tes données sont enregistrées sur cet app
   den:"Accès refusé par les règles Firestore : tes changements restent sur cet appareil. Ton uid : "+(USER?USER.uid:'')};
  ['sync','sync2'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.dataset.s=SYNC;el.textContent=(T[SYNC]||'')+(SMSG?' '+SMSG:'');
   const add=(k,t)=>{const b=document.createElement('button');b.type='button';b.className='syb';b.dataset.sy=k;b.textContent=t;el.append(' ',b)};
-  if(FA&&!USER){if(INAPP&&!TACTILE)add('cin','Coller le code');add('in','Se connecter avec Google')}if(FA&&USER&&!INAPP&&!TACTILE&&id==='sync')add('cout','Connecter l\'appli du Dock');if(USER&&SYNC==='den')add('re','Réessayer');if(USER&&id==='sync')add('out','Se déconnecter')});
+  if(FA&&!USER){if(INAPP&&!TACTILE)add('cin','Coller le code');add('in','Se connecter avec Google')}if(FA&&USER&&!INAPP&&!TACTILE)add('cout','Connecter l\'appli du Dock');if(USER&&SYNC==='den')add('re','Réessayer');if(USER&&id==='sync')add('out','Se déconnecter')});
  try{renderEdBar()}catch(e){}}
 const by={};I.forEach(i=>by[i[0]]=i);
 let uid=0;
