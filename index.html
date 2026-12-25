@@ -102,7 +102,7 @@ section>.wrap>h2{font-size:clamp(28px,4vw,40px);font-weight:800}
 </style>
 <section id="semaine"><div class="wrap">
  <h2>Ma semaine</h2>
- <p class="sub">Le dimanche soir, je prépare tes 5 tenues selon la météo et je te les envoie par mail. Tu peux changer un jour ici.</p>
+ <p class="sub">Le dimanche soir, je prépare tes tenues selon la météo et je te les envoie par mail. Tu peux changer un jour ici.</p>
  <p id="sync2" class="sync"></p>
  <div class="wk" id="week"></div>
  <div class="dbt"><button type="button" class="daybtn" id="planwk">Préparer la semaine</button></div>
@@ -824,14 +824,16 @@ res.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){res.
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))res.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'&&zoom.hidden){e.preventDefault();qEl.focus()}});
 const JR=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
-function weekDays(){const d=new Date();d.setHours(12);const w=d.getDay();if(w===6)d.setDate(d.getDate()+2);else if(w===0)d.setDate(d.getDate()+1);const r=[];const wk=()=>{while(d.getDay()>=1&&d.getDay()<=5){r.push(iso(d));d.setDate(d.getDate()+1)}};wk();
- /* le vendredi, on montre aussi la semaine suivante */
- if(w===5){d.setDate(d.getDate()+2);wk()}return r}
+/* d'aujourd'hui à dimanche ; du vendredi au dimanche, on montre aussi la semaine suivante */
+const isWE=dt=>[0,6].includes(new Date(dt+'T12:00').getDay());
+function weekDays(){const d=new Date();d.setHours(12);const w=d.getDay(),n=(w?8-w:1)+(w===5||w===6||w===0?7:0),r=[];for(let i=0;i<n;i++){r.push(iso(d));d.setDate(d.getDate()+1)}return r}
+/* le week-end, on propose d'abord les tenues de week-end */
+const poolWE=(P,dt)=>{if(!isWE(dt))return P;const W=P.filter(t=>t[2]==='Week-end');return W.length?W:P}
 function renderWeek(){const el=document.getElementById('week');const D=weekDays();
  el.innerHTML=D.map((dt,ix)=>{const p=PLAN[dt],t=p&&byT[p.k],dd=new Date(dt+'T12:00');const worn=WORN[dt],bad=t&&wxBad(t,p.wx),off=t&&!avail(t);
-  return `${D.length>5&&ix===1?'<h3 class="wks">Semaine prochaine</h3>':''}<article class="wd${dt===TODAY?' today':''}"><header><b>${JR[dd.getDay()]} ${fmtD(dt)}</b>${p&&p.wx?`<span class="wx">${esc(wxTxt(p.wx))}</span>`:''}</header>${t?`<button type="button" class="wl" data-t="${t[0]}"><span><b>T${t[0]}</b> · ${esc(t[1])}</span><span class="zt">${t[3].map(th).join('')}</span></button>${bad||off?`<p class="wxw">⚠ ${esc([bad,off?'une pièce est indisponible':''].filter(Boolean).join(', '))}</p>`:''}${p.r?`<p class="note">${esc(p.r)}</p>`:''}${worn&&worn!=t[0]&&byT[worn]?`<p class="note">Finalement portée : T${worn}</p>`:''}`:'<p class="note">Pas encore prévue.</p>'}<button type="button" class="zf sec" data-ch="${dt}">${t?'Changer':'Choisir'}</button></article>`}).join('')}
+  return `${ix>0&&D.length>7&&dd.getDay()===1?'<h3 class="wks">Semaine prochaine</h3>':''}<article class="wd${dt===TODAY?' today':''}"><header><b>${JR[dd.getDay()]} ${fmtD(dt)}</b>${p&&p.wx?`<span class="wx">${esc(wxTxt(p.wx))}</span>`:''}</header>${t?`<button type="button" class="wl" data-t="${t[0]}"><span><b>T${t[0]}</b> · ${esc(t[1])}</span><span class="zt">${t[3].map(th).join('')}</span></button>${bad||off?`<p class="wxw">⚠ ${esc([bad,off?'une pièce est indisponible':''].filter(Boolean).join(', '))}</p>`:''}${p.r?`<p class="note">${esc(p.r)}</p>`:''}${worn&&worn!=t[0]&&byT[worn]?`<p class="note">Finalement portée : T${worn}</p>`:''}`:'<p class="note">Pas encore prévue.</p>'}<button type="button" class="zf sec" data-ch="${dt}">${t?'Changer':'Choisir'}</button></article>`}).join('')}
 function planDay(dt){const D=weekDays(),others=D.filter(x=>x!==dt).map(x=>PLAN[x]&&PLAN[x].k).filter(Boolean);const cur=PLAN[dt]&&PLAN[dt].k;const wx=PLAN[dt]&&PLAN[dt].wx;
- const P=dayPool(cur,wx,others);const t=wPick(P,Math.random());PLAN[dt]=Object.assign({},PLAN[dt]||{},{k:t[0]});delete PLAN[dt].r}
+ const P=poolWE(dayPool(cur,wx,others),dt);const t=wPick(P,Math.random());PLAN[dt]=Object.assign({},PLAN[dt]||{},{k:t[0]});delete PLAN[dt].r}
 function prunePlan(){Object.keys(PLAN).forEach(x=>{if(dAgo(x)>14)delete PLAN[x]})}
 /* ---- Widget iPhone (Scriptable) ----
    widget/{lien secret} : seulement les tenues et la météo des jours à venir. Le lien est gardé dans users/{uid}/gr/widget. */
@@ -857,10 +859,10 @@ async function wgOpen(){if(!USER){show(`${wgHead}<h3>Connecte-toi d'abord</h3><p
 const JL=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],MOI=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const wpEl=document.getElementById('wp'),wpI=document.getElementById('wpi'),wpR=document.getElementById('wpr'),wpQ=document.getElementById('wpq'),wpS=document.getElementById('wps'),toastEl=document.getElementById('toast');
 let WP=null,toT=null;
-const dName=dt=>{const d=new Date(dt+'T12:00');return JL[d.getDay()]+(weekDays().length>5?' '+d.getDate():'')};
+const dName=dt=>{const d=new Date(dt+'T12:00');return JL[d.getDay()]+(weekDays().length>7?' '+d.getDate():'')};
 const wpOther=(k,dt)=>weekDays().find(x=>x!==dt&&PLAN[x]&&PLAN[x].k==k);
 function wpSug(){const dt=WP.dt,p=PLAN[dt]||{},ex=weekDays().filter(x=>x!==dt).map(x=>PLAN[x]&&PLAN[x].k).filter(Boolean),old=WP.sug||[];
- let P=dayPool(p.k,p.wx,ex).filter(t=>!ex.includes(t[0])&&avail(t)&&!neg(t));const neuf=P.filter(t=>!old.includes(t[0]));if(neuf.length>=3)P=neuf;
+ let P=dayPool(p.k,p.wx,ex).filter(t=>!ex.includes(t[0])&&avail(t)&&!neg(t));const neuf=P.filter(t=>!old.includes(t[0]));const we=poolWE(P,dt),wn=we.filter(t=>!old.includes(t[0]));P=isWE(dt)&&we.length>=3?(wn.length>=3?wn:we):neuf.length>=3?neuf:P;
  const r=[];while(P.length&&r.length<3){const t=wPick(P,Math.random());r.push(t[0]);P=P.filter(x=>x!==t)}WP.sug=r}
 function wpRow(t){const dt=WP.dt,p=PLAN[dt]||{},o=wpOther(t[0],dt),me=p.k==t[0],l=lastT(t[0]);
  const w=[wxBad(t,p.wx),avail(t)?'':'une pièce est indisponible',o?'déjà prévue '+dName(o):''].filter(Boolean).join(', ');
