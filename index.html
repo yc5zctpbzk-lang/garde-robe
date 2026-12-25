@@ -41,6 +41,7 @@ svg .o{stroke:var(--edge);stroke-width:1.4;stroke-linejoin:round}svg .l{stroke:v
 .day{background:#fff;color:#16181d;border-radius:14px;padding:18px}
 .day h2{font-size:14px;font-weight:600;color:#5d6470;margin-bottom:4px}
 .day h3{font-size:26px;font-weight:800}
+.top .day .wx{color:#4a515c;margin:2px 0 4px}
 .day .note{color:#4a515c;margin:6px 0 14px;font-size:15px}
 .day .row{cursor:pointer;display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px}
 .day .v{background:#efeee9}
@@ -102,7 +103,7 @@ section>.wrap>h2{font-size:clamp(28px,4vw,40px);font-weight:800}
  <p class="sub">Le dimanche soir, je prépare tes 5 tenues selon la météo et je te les envoie par mail. Tu peux changer un jour ici.</p>
  <p id="sync2" class="sync"></p>
  <div class="wk" id="week"></div>
- <div class="dbt"><button type="button" class="daybtn" id="planwk">Préparer la semaine</button></div>
+ <div class="dbt"><button type="button" class="daybtn" id="planwk">Préparer la semaine</button><button type="button" class="daybtn sec" id="wgb">Widget iPhone</button></div>
 </div></section>
 <section id="tenues"><div class="wrap">
  <h2>Les tenues</h2>
@@ -191,6 +192,8 @@ section>.wrap>h2{font-size:clamp(28px,4vw,40px);font-weight:800}
 #zcr .bk{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .trail{color:var(--mute)}.trail button{padding:3px 9px!important;min-height:30px!important}
 .out{position:absolute;left:4px;right:4px;bottom:4px;background:#1f6feb;color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 4px;text-align:center;font-style:normal}
+.v.ph{display:block}.v.ph>img{position:absolute;inset:0}.v img.au,.zth img.au,.si img.au{object-fit:contain;padding:7%}.zth img.au{padding:2px}.si:has(.au){background:none;box-shadow:none;overflow:visible}.si img.au{padding:3px}
+@media(max-width:700px){.r1 .sp{margin:0 -10px}.r1 .si{width:31vw;height:34vw}.r2 .si{width:40vw;height:52vw}}
 .v.off img,.v.off svg{opacity:.45}
 .dbt{display:flex;flex-wrap:wrap;gap:10px}.dbt .daybtn{margin-top:14px}.daybtn.sec{background:transparent;color:inherit;border:1px solid currentColor}
 .tg{margin:6px 0 8px;display:flex;flex-wrap:wrap;gap:6px;font-size:12px;font-weight:700}.tw{background:#e3f1e5;color:#1c5a2a;border-radius:6px;padding:2px 7px}.to{background:#e0ebfd;color:#174ea6;border-radius:6px;padding:2px 7px}
@@ -426,7 +429,9 @@ const IMG={},okImg=x=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.tes
 function applyAdd(){for(const k in ADD){const a=ADD[k],n=+k;if(!a||!G[a.group]||!SH[a.shape]||I.some(i=>i[0]===n))continue;
  I.push([n,a.name||'Nouvelle pièce',a.shape,a.group,/^#[0-9a-f]{6}$/i.test(a.color)?a.color:'#888888','','',a.flag||'']);if(a.sea&&a.sea!=='HPEA')SP[n]=a.sea;else delete SP[n]}}
 function saveAdd(){ls('gr-adds',ADD);push('adds')}
-const pim=n=>ADD[n]&&IMG[ADD[n].ph],hp=n=>PH.has(n)||!!pim(n),srcS=n=>PH.has(n)?'img/'+n+'.jpg':pim(n).s,srcB=n=>PH.has(n)?'img/big/'+n+'.jpg':pim(n).b;
+/* autocollants (pièce détourée, même fond et même échelle). AV : version, à augmenter quand on refait une photo */
+const AV={},aut=n=>PH.has(n),srcA=n=>'img/autocollants/'+n+'.png?v='+(AV[n]||1);
+const pim=n=>ADD[n]&&IMG[ADD[n].ph],hp=n=>PH.has(n)||!!pim(n),srcS=n=>PH.has(n)?srcA(n):pim(n).s,srcB=n=>PH.has(n)?'img/big/'+n+'.jpg':pim(n).b;
 /* photos : gardées sur l'appareil (IndexedDB), copiées dans users/{uid}/gr/ph-… */
 let _db=null;const idb=()=>_db||(_db=new Promise((ok,ko)=>{const r=indexedDB.open('gr-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
 const idbDo=(m,f)=>idb().then(d=>new Promise((ok,ko)=>{const t=d.transaction('p',m),q=f(t.objectStore('p'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>ko(t.error)}));
@@ -516,7 +521,7 @@ async function syncNow(){if(!USER||!FS)return;if(RUN){AGAIN=true;return}
    if(!B0)ls('gr-backup',{date:new Date().toISOString(),appareil:L0,enligne:R});
    /* ce que tu as changé pendant l'envoi est gardé, puis renvoyé */
    const N=getL(),F={};SDOC.forEach(n=>{F[n]=cl(M[n]);new Set([...Object.keys(N[n]),...Object.keys(L0[n])]).forEach(k=>{if(cj(N[n][k])!==cj(L0[n][k])){if(k in N[n])F[n][k]=N[n][k];else delete F[n][k]}})});
-   BASE=M;setL(F);ls('gr-base',{uid,d:M});done=true;setS('ok');listen(uid);getPhotos(uid);
+   BASE=M;setL(F);ls('gr-base',{uid,d:M});done=true;setS('ok');listen(uid);getPhotos(uid);wgSync(uid);
    if(SDOC.some(n=>cj(F[n])!==cj(M[n])))AGAIN=true}
  }catch(e){if(USER&&USER.uid===uid)syncErr(e)}
  finally{clearTimeout(tm);RUN=false;if(AGAIN){AGAIN=false;if(done||!USER||USER.uid!==uid)queue(200)}}}
@@ -568,7 +573,7 @@ function svg(it){
 }
 const PH=new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 51, 52, 53, 54, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 78, 79, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93]);
 const ob=n=>OUT[n]?`<b class="out">${OUT[n]==='lavage'?'Au lavage':'De côté'}</b>`:'';
-const tile=it=>hp(it[0])?`<div class="v ph${OUT[it[0]]?' off':''}"><img src="${srcS(it[0])}" alt="" loading="lazy"><i>${it[0]}</i><span class="mini">${svg(it)}</span>${ob(it[0])}</div>`:`<div class="v${OUT[it[0]]?' off':''}"><i>${it[0]}</i>${svg(it)}${ob(it[0])}</div>`;
+const tile=it=>hp(it[0])?`<div class="v ph${OUT[it[0]]?' off':''}"><img${aut(it[0])?' class="au"':''} src="${srcS(it[0])}" alt="" loading="lazy"><i>${it[0]}</i>${aut(it[0])?'':`<span class="mini">${svg(it)}</span>`}${ob(it[0])}</div>`:`<div class="v${OUT[it[0]]?' off':''}"><i>${it[0]}</i>${svg(it)}${ob(it[0])}</div>`;
 const vig=n=>{const it=by[n];return `<div>${tile(it)}<div class="cap">${esc(it[1])}</div></div>`};
 const use={};T.forEach(t=>t[3].forEach(n=>(use[n]=use[n]||[]).push(t[0])));
 
@@ -640,7 +645,7 @@ const zoom=document.getElementById('zoom'),zc=document.getElementById('zc');let 
 const bigImg=it=>hp(it[0])?`<div class="big"><img src="${srcB(it[0])}" alt="${esc(it[1])}"><i>${it[0]}</i><span class="mini">${svg(it)}</span></div>`:`<div class="big"><i>${it[0]}</i>${svg(it)}</div>`;
 const byT={};T.forEach(t=>byT[t[0]]=t);
 initDay();
-const th=n=>`<span class="zth">${hp(n)?`<img src="${srcS(n)}" alt="" loading="lazy">`:svg(by[n])}</span>`;
+const th=n=>`<span class="zth">${hp(n)?`<img${aut(n)?' class="au"':''} src="${srcS(n)}" alt="" loading="lazy">`:svg(by[n])}</span>`;
 function show(html){if(zoom.hidden)last=document.activeElement;zc.innerHTML=html;zoom.hidden=false;document.body.style.overflow='hidden';zoom.querySelector('.zbox').scrollTop=0;crumbs();document.getElementById('zx').focus({preventScroll:true})}
 function hide(){zoom.hidden=true;document.body.style.overflow='';if(last&&last.focus)last.focus({preventScroll:true})}
 let ST=[],ext=false,closing=false;
@@ -675,7 +680,7 @@ function refresh(){document.getElementById('nI').textContent=I.length;renderCat(
 
 
 function _look(k){const t=byT[k];
- const L=g=>t[3].filter(n=>by[n]&&g.includes(by[n][3])),im=n=>`<button type="button" data-n="${n}" class="sp"><span class="si">${hp(n)?`<img src="${srcB(n)}" alt="">`:svg(by[n])}</span><span class="sn">${n}</span></button>`;
+ const L=g=>t[3].filter(n=>by[n]&&g.includes(by[n][3])),im=n=>`<button type="button" data-n="${n}" class="sp"><span class="si">${hp(n)?`<img${aut(n)?' class="au"':''} src="${aut(n)?srcA(n):srcB(n)}" alt="">`:svg(by[n])}</span><span class="sn">${n}</span></button>`;
  const tops=L('VMSCH').sort((a,b)=>'VMSCH'.indexOf(by[a][3])-'VMSCH'.indexOf(by[b][3]));
  show(`<span class="id" style="font-weight:800;color:var(--mute)">T${k} · ${esc(t[2])}</span><h3>${t[5]?'<span class="star">★</span> ':''}${esc(t[1])}</h3><p class="note">${esc(t[4])}</p>
  <div class="tabs"><button type="button" data-v="sil" aria-pressed="true">Silhouette</button><button type="button" data-v="grid" aria-pressed="false">Pièce par pièce</button></div>
@@ -775,6 +780,27 @@ function renderWeek(){const el=document.getElementById('week');const D=weekDays(
 function planDay(dt){const D=weekDays(),others=D.filter(x=>x!==dt).map(x=>PLAN[x]&&PLAN[x].k).filter(Boolean);const cur=PLAN[dt]&&PLAN[dt].k;const wx=PLAN[dt]&&PLAN[dt].wx;
  const P=dayPool(cur,wx,others);const t=wPick(P,Math.random());PLAN[dt]=Object.assign({},PLAN[dt]||{},{k:t[0]});delete PLAN[dt].r}
 function prunePlan(){Object.keys(PLAN).forEach(x=>{if(dAgo(x)>14)delete PLAN[x]})}
+/* ---- Widget iPhone (Scriptable) ----
+   widget/{lien secret} : seulement les tenues et la météo des jours à venir. Le lien est gardé dans users/{uid}/gr/widget. */
+let WG=null,WGU=null,WGL='',WGB=false;
+const wgLien=()=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/widget/${WG}`;
+function wgData(){const D=new Set([...Object.keys(PLAN),TODAY]);return JSON.stringify({jours:[...D].filter(d=>dAgo(d)<=0&&dAgo(d)>-15).sort().map(d=>{const w=d===TODAY&&byT[WORN[d]]?WORN[d]:0,t=byT[w||(PLAN[d]&&PLAN[d].k)],o={dt:d};
+ if(t){o.nom=t[1];o.k=t[0];o.p=t[3].filter(n=>by[n]).map(n=>{const x={n,g:by[n][3]};if(PH.has(n))x.i=AV[n]||1;else{x.c=by[n][4];x.v=SH[by[n][2]].d}return x})}if(w)o.w=1;const m=PLAN[d]&&PLAN[d].wx;if(m&&m.tmax!=null){o.hi=m.tmax;o.lo=m.tmin;if(m.rain)o.pl=1}return o})})}
+async function wgPush(uid){if(!WG)return;const d=wgData();if(d===WGL)return;await FS.setDoc(FS.doc(DB,'widget',WG),{uid,d});WGL=d}
+async function wgSync(uid){if(WGB)return;WGB=true;try{if(WGU!==uid){const x=await FS.getDoc(FS.doc(DB,'users',uid,'gr','widget'));if(!USER||USER.uid!==uid)return;const t=x.exists()&&x.data().t;WG=/^[0-9a-f]{64}$/.test(t||'')?t:null;WGU=uid;WGL=''}await wgPush(uid)}catch(e){}finally{WGB=false}}
+async function wgOn(){const uid=USER.uid;if(!WG||WGU!==uid){const x=await FS.getDoc(FS.doc(DB,'users',uid,'gr','widget')),t=x.exists()&&x.data().t;WG=/^[0-9a-f]{64}$/.test(t||'')?t:null;WGU=uid;WGL='';
+  if(!WG){const n=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');await FS.setDoc(FS.doc(DB,'widget',n),{uid,d:wgData()});await FS.setDoc(FS.doc(DB,'users',uid,'gr','widget'),{t:n});WG=n}}
+ WGL='';await wgPush(uid)}
+async function wgOff(){const uid=USER.uid,t=WG;await FS.deleteDoc(FS.doc(DB,'widget',t));await FS.deleteDoc(FS.doc(DB,'users',uid,'gr','widget'));WG=null;WGL=''}
+const wgHead='<span class="id" style="font-weight:800;color:var(--mute)">Widget iPhone</span>';
+async function wgOpen(){if(!USER){show(`${wgHead}<h3>Connecte-toi d'abord</h3><p class="note">Le widget lit ton planning en ligne. Touche « Se connecter avec Google » dans la page, puis reviens ici.</p>`);return}
+ show(`${wgHead}<h3>Préparation…</h3>`);
+ try{await wgOn();const code=(await (await fetch('widget.js',{cache:'no-store'})).text()).replace('__LIEN__',wgLien()).replace('__SITE__',new URL('./',location.href.split('#')[0]).href);
+  show(`${wgHead}<h3>Ton widget est prêt</h3><ol style="padding-left:20px;margin:0 0 6px;display:grid;gap:6px"><li>Touche « Copier le code ».</li><li>Ouvre <b>Scriptable</b>, touche <b>+</b>, colle le code, puis nomme le script « Garde-robe ».</li><li>Sur l'écran d'accueil : appui long, <b>Modifier</b>, <b>Ajouter un widget</b>, <b>Scriptable</b>, puis choisis la taille.</li><li>Appui long sur le widget, <b>Modifier le widget</b>, et choisis « Garde-robe » dans <b>Script</b>.</li></ol><p class="note">Le code contient ton lien secret : ne le partage pas.</p><div class="eb"><button type="button" class="zf" id="wgc">Copier le code</button><button type="button" class="zf del" id="wgx">Couper le widget</button></div>`);
+  document.getElementById('wgc').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(code);b.textContent='✓ Code copié'}catch(_){const t=document.createElement('textarea');t.value=code;t.readOnly=true;t.style.cssText='width:100%;height:160px;margin-top:12px;font:12px monospace';b.parentNode.after(t);t.focus();t.select();b.textContent='Copie le texte ci-dessous'}};
+  document.getElementById('wgx').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer : couper le widget';return}try{await wgOff();show(`${wgHead}<h3>Widget coupé</h3><p class="note">L'ancien lien ne donne plus rien. Tu peux supprimer le widget de l'écran d'accueil.</p>`)}catch(_){b.textContent='Échec, réessaie'}};
+ }catch(e){show(`${wgHead}<h3>Ça n'a pas marché</h3><p class="note">${/permission/.test((e&&e.code)||'')?"La règle Firebase du widget n'est pas encore en place (Firestore › Règles).":'Vérifie ta connexion, puis réessaie.'}</p>`)}}
+document.getElementById('wgb').addEventListener('click',wgOpen);
 /* ---- Choisir la tenue d'un jour ---- */
 const JL=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],MOI=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const wpEl=document.getElementById('wp'),wpI=document.getElementById('wpi'),wpR=document.getElementById('wpr'),wpQ=document.getElementById('wpq'),wpS=document.getElementById('wps'),toastEl=document.getElementById('toast');

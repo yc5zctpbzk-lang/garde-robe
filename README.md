@@ -9,3 +9,22 @@ Page statique (HTML, CSS et JavaScript sans dépendance), hébergée sur GitHub 
 Les données personnelles (planning, tenues portées, modifications) ne sont pas ici : elles sont dans Firestore, derrière la connexion Google.
 
 Le lien avec Claude (`/mcp`, `/oauth`) reste sur le site Netlify `ma-garde-robe-sb`. Ne pas redéployer ce site sans ses fonctions.
+
+## Vignettes et widget
+
+- `img/autocollants/` : pièces détourées, même fond et même échelle. Après avoir refait une photo, augmenter sa version dans `AV` (`index.html`).
+- `widget.js` : modèle du widget Scriptable. L'appli y met le lien secret au moment de le copier, il n'est jamais enregistré ici.
+
+Règle Firestore du widget, à placer dans `match /databases/{database}/documents { … }` :
+
+```
+match /widget/{id} {
+  allow get: if id.size() == 64;
+  allow create: if request.auth != null && id.size() == 64
+    && request.resource.data.uid == request.auth.uid;
+  allow update: if request.auth != null
+    && resource.data.uid == request.auth.uid
+    && request.resource.data.uid == request.auth.uid;
+  allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+}
+```

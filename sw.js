@@ -10,6 +10,6 @@ const hit=r=>caches.open(C).then(c=>c.match(r)),clean=()=>caches.keys().then(k=>
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
  if(r.url.startsWith(CDN)){e.respondWith(hit(r.url).then(m=>m||fetch(r).then(x=>{if(x.ok){const y=x.clone();caches.open(C).then(c=>c.put(r.url,y))}return x})));return}
  /* /__/ = page de connexion Google de Firebase : jamais en cache */
- if(u.origin!==location.origin||u.pathname.startsWith('/__/'))return;
+ if(u.origin!==location.origin||u.pathname.startsWith('/__/')||u.pathname.endsWith('/widget.js'))return;
  if(r.mode==='navigate'){e.waitUntil(clean());e.respondWith(fetch(r).then(x=>{if(x.ok&&!x.redirected&&/\/(index\.html)?$/.test(u.pathname)){const y=x.clone();caches.open(C).then(c=>c.put('index.html',y))}return x}).catch(()=>hit('index.html')));return}
  e.respondWith(hit(r).then(m=>m||fetch(r).then(x=>{if(x.ok){const y=x.clone();caches.open(C).then(c=>c.put(r,y))}return x})))});
