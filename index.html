@@ -21,6 +21,7 @@ svg .o{stroke:var(--edge);stroke-width:1.4;stroke-linejoin:round}svg .l{stroke:v
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{.top{background:none!important;color:#000!important}.chips,.daybtn,#banner{display:none!important}.card,.it{break-inside:avoid}}
 </style>
+<script>try{const t=localStorage.getItem('gr-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,6 +35,7 @@ svg .o{stroke:var(--edge);stroke-width:1.4;stroke-linejoin:round}svg .l{stroke:v
 .top{background:var(--band);color:#fff;padding:28px 0 34px}
 .top .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px;align-items:center}
 .top h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px}#gear2{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
 .top p{margin:10px 0 0;color:#c8d1e4;max-width:34ch}
 .stats{display:flex;gap:26px;margin-top:20px}
 .stats b{display:block;font-size:34px;font-weight:800;color:#fff}
@@ -53,7 +55,7 @@ svg .o{stroke:var(--edge);stroke-width:1.4;stroke-linejoin:round}svg .l{stroke:v
 <header class="top">
  <div class="wrap">
   <div>
-   <h1>Ma garde-robe</h1>
+   <div class="hd"><h1>Ma garde-robe</h1><button type="button" id="gear2" aria-label="Réglages"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 7.2 19.7l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-1.17-2.8H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.3 7.2l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 2.8-1.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0 1.17 2.8H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button></div>
    <p>Chaque pièce a un numéro. Choisis une tenue, sors les numéros, c'est prêt.</p>
    <div class="stats"><div><b id="nI"></b><span>pièces</span></div><div><b id="nT"></b><span>tenues</span></div><div><b id="nF"></b><span>favorites</span></div></div>
   </div>
@@ -73,7 +75,7 @@ html{scroll-padding-top:130px;scroll-behavior:smooth}
 #banner{display:none;align-items:center;gap:12px;flex-wrap:wrap;padding:0 0 12px;font-weight:600}
 #banner button{border:0;background:var(--acc);color:#fff;border-radius:999px;padding:8px 14px;min-height:40px}
 </style>
-<div class="bar"><div class="wrap"><div class="srch"><input id="q" type="search" placeholder="Rechercher : T45, 82, velours, marine, soirée…" autocomplete="off" aria-label="Rechercher une tenue ou une pièce"><div id="res" hidden></div></div><nav class="jump"><a href="#semaine">Semaine</a><a href="#tenues">Tenues</a><a href="#pieces">Pièces</a><a href="#vendre">À vendre</a><a href="#acheter">À acheter</a></nav><div class="chips" id="chips"></div><div class="chips sea" id="sea"></div><div id="banner"></div></div></div>
+<div class="bar"><div class="wrap"><div class="srw"><div class="srch"><input id="q" type="search" placeholder="Rechercher : T45, 82, velours, marine, soirée…" autocomplete="off" aria-label="Rechercher une tenue ou une pièce"><div id="res" hidden></div></div><button type="button" id="gear" aria-label="Réglages"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 7.2 19.7l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-1.17-2.8H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.3 7.2l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 2.8-1.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0 1.17 2.8H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><i id="gdot" hidden></i></button></div><nav class="jump"><a href="#semaine">Semaine</a><a href="#tenues">Tenues</a><a href="#pieces">Pièces</a><a href="#vendre">À vendre</a><a href="#acheter">À acheter</a></nav><div class="chips" id="chips"></div><div class="chips sea" id="sea"></div><div id="banner"></div></div></div>
 
 <style>
 section{padding:30px 0}
@@ -103,7 +105,7 @@ section>.wrap>h2{font-size:clamp(28px,4vw,40px);font-weight:800}
  <p class="sub">Le dimanche soir, je prépare tes 5 tenues selon la météo et je te les envoie par mail. Tu peux changer un jour ici.</p>
  <p id="sync2" class="sync"></p>
  <div class="wk" id="week"></div>
- <div class="dbt"><button type="button" class="daybtn" id="planwk">Préparer la semaine</button><button type="button" class="daybtn sec" id="wgb">Widget iPhone</button></div>
+ <div class="dbt"><button type="button" class="daybtn" id="planwk">Préparer la semaine</button></div>
 </div></section>
 <section id="tenues"><div class="wrap">
  <h2>Les tenues</h2>
@@ -238,6 +240,13 @@ section>.wrap>h2{font-size:clamp(28px,4vw,40px);font-weight:800}
 .shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;padding-bottom:70px}.shg .pk{align-content:start}.shg .pk.on{border:2px solid var(--acc)}.shg small{color:var(--mute)}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:#16181d;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 6px 4px 18px;display:flex;align-items:center;gap:10px;font-weight:600;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.35)}#toast button{border:0;background:none;color:#ffb08a;font-weight:800;min-height:44px;padding:0 14px}
 @media(max-width:700px){#wp{padding:24px 0 0;place-items:end stretch}#wp .zbox{border-radius:18px 18px 0 0;height:88vh;height:88dvh}}
+.srw{display:flex;gap:10px;align-items:flex-end}.srw .srch{flex:1}#gear{position:relative;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center}#gdot{position:absolute;top:1px;right:1px;width:12px;height:12px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
+#sync,#edbar{display:none!important}
+.set{clear:both;display:grid;gap:22px;max-width:620px;margin:14px auto 0}.set h4{margin:0 0 8px 4px;font-size:14px;color:var(--mute);font-weight:700}
+.sg{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}.sg>*+*{border-top:1px solid var(--line)!important}
+.sl{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 14px;border:0;background:none;color:var(--ink);text-align:left;font-weight:600}.sl>span{flex:1}.sl small{display:block;font-weight:400;color:var(--mute);font-size:14px;line-height:1.35}.sl>b{color:var(--mute);font-size:20px;font-weight:400}button.sl:hover{background:var(--tile)}.sl.red{color:#c42a2a}.sl.go{color:var(--acc)}
+.seg{display:flex;gap:4px;background:var(--tile);border-radius:10px;padding:4px;flex:none}.seg button{border:0;background:none;color:var(--ink);border-radius:8px;min-height:36px;padding:4px 12px;font-weight:600;font-size:14px}.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+@media(max-width:420px){.sl.w{flex-wrap:wrap}.sl.w .seg{width:100%}.sl.w .seg button{flex:1;min-height:40px}}
 #edbar{display:none;margin-top:14px;padding:12px;border:1px dashed var(--acc);border-radius:12px;font-size:15px}
 #edbar button{margin:6px 8px 0 0}
 </style>
@@ -536,7 +545,7 @@ async function startSync(){if(!FB){setS('local');return}if(FS||LOADING)return;LO
   const app=a.initializeApp(Object.assign({},FB,location.hostname===SITE?{authDomain:SITE}:{}));FA=b;AU=b.getAuth(app);DB=c.getFirestore(app);FS=c;AU.languageCode='fr';
  }catch(e){LOADING=false;setS(known?'err':'local');return}
  LOADING=false;FA.getRedirectResult(AU).catch(authErr);
- FA.onAuthStateChanged(AU,u=>{if(LIS){LIS();LIS=null}clearTimeout(qT);clearTimeout(rT);USER=u;SEEN=null;BASE=null;dockPage();if(!u){setS('local',SMSG);return}
+ FA.onAuthStateChanged(AU,u=>{if(LIS){LIS();LIS=null}clearTimeout(qT);clearTimeout(rT);USER=u;SEEN=null;BASE=null;setTimeout(pageAuth,0);if(!u){setS('local',SMSG);return}
   try{const x=JSON.parse(localStorage.getItem('gr-base')||'null');if(x&&x.uid===u.uid)BASE=x.d}catch(e){}
   setS('wait');syncNow()})}
 function authErr(e){const c=(e&&e.code)||'';if(/popup-closed|cancelled-popup|user-cancelled/.test(c))return;
@@ -545,34 +554,38 @@ function authErr(e){const c=(e&&e.code)||'';if(/popup-closed|cancelled-popup|use
    Le navigateur déjà connecté donne un code Google (1 heure), l'appli du Dock l'utilise. Rien ne passe par un serveur à nous. */
 const INAPP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,TACTILE=matchMedia('(pointer: coarse)').matches;
 const cHead='<span class="id" style="font-weight:800;color:var(--mute)">Appli du Dock</span>';
-/* adresse directe : …/garde-robe/#dock */
-function dockPage(){if(location.hash!=='#dock'||INAPP)return;show(USER?`${cHead}<h3>Connecter l'appli du Dock</h3><p class="note">Touche le bouton et choisis ton compte Google. Tu auras un code à copier, puis à coller dans l'appli.</p><button type="button" class="zf" data-sy="cout">Créer le code</button>`:`${cHead}<h3>Connecte-toi d'abord ici</h3><p class="note">Ce navigateur n'est pas connecté. Connecte-toi, la suite s'affichera toute seule.</p><button type="button" class="zf" data-sy="in">Se connecter avec Google</button>`)}
-addEventListener('hashchange',()=>{if(FA)setTimeout(dockPage,0)});
+/* pages réglages, widget et Dock : redessinées quand la connexion change */
+const pageTop=()=>zoom.hidden?'':ST[ST.length-1]||'';
+function pageAuth(){const p=pageTop();if(p==='reglages'||p==='dock'||p==='widget')route(p)}
+function dockPage(){if(!FA){show(`${cHead}<h3>Chargement…</h3>`);return}if(INAPP&&!USER){codeIn(true);return}
+ show(INAPP?`${cHead}<h3>Cette appli est connectée</h3><p class="note">Tu n'as rien à faire.</p>`:USER?`${cHead}<h3>Connecter l'appli du Dock</h3><p class="note">Touche le bouton et choisis ton compte Google. Tu auras un code à copier, puis à coller dans l'appli du Dock.</p><button type="button" class="zf" data-sy="cout">Créer le code</button>`:`${cHead}<h3>Connecte-toi d'abord ici</h3><p class="note">Ce navigateur n'est pas connecté. Connecte-toi, la suite s'affichera toute seule.</p><button type="button" class="zf" data-sy="in">Se connecter avec Google</button>`)}
 async function codeOut(){const p=new FA.GoogleAuthProvider();p.setCustomParameters({login_hint:USER.email||''});let c;
  try{const x=await FA.signInWithPopup(AU,p);c=FA.GoogleAuthProvider.credentialFromResult(x)}catch(e){authErr(e);return}
  if(!c||!(c.idToken||c.accessToken)){authErr({code:'code-absent'});return}
  const code='GR1.'+btoa(JSON.stringify([c.idToken||'',c.accessToken||'']));
- show(`${cHead}<h3>Copie, puis colle dans l'appli</h3><p class="note">Ouvre ensuite l'appli du Dock et touche « Coller le code ». Il marche une heure. Ne l'envoie à personne : il ouvre ton compte sur cette appli.</p><button type="button" class="zf" id="cdc">Copier le code</button>`);
+ show(`${cHead}<h3>Copie, puis colle dans l'appli</h3><p class="note">Ouvre ensuite l'appli du Dock : ⚙ Réglages, puis « Coller le code ». Il marche une heure. Ne l'envoie à personne : il ouvre ton compte sur cette appli.</p><button type="button" class="zf" id="cdc">Copier le code</button>`);
  document.getElementById('cdc').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(code);b.textContent='✓ Copié. Ouvre l\'appli du Dock'}catch(_){const t=document.createElement('textarea');t.value=code;t.readOnly=true;t.style.cssText='width:100%;height:110px;margin-top:12px;font:12px monospace';b.after(t);t.select();b.textContent='Copie le texte ci-dessous'}}}
 async function codeUse(v){const m=/^GR1\.([A-Za-z0-9+/=]+)$/.exec((v||'').trim());if(!m)return "Ce n'est pas le bon code : recopie-le depuis ton navigateur.";
  try{const [i,a]=JSON.parse(atob(m[1]));await FA.signInWithCredential(AU,FA.GoogleAuthProvider.credential(i||null,a||null));try{navigator.clipboard.writeText('').catch(()=>{})}catch(_){}return ''}catch(e){return /network/.test((e&&e.code)||'')?'Pas de connexion internet : réessaie.':'Ce code a expiré : refais-en un dans ton navigateur.'}}
-async function codeIn(){if(!FA)return;let t='';try{t=await navigator.clipboard.readText()}catch(e){}
+async function codeIn(calme){if(!FA)return;let t='';if(!calme)try{t=await navigator.clipboard.readText()}catch(e){}
  if(/^\s*GR1\./.test(t)&&!(await codeUse(t)))return;
- show(`${cHead}<h3>Coller le code</h3><p class="note">Dans ton navigateur, là où tu es connecté, touche « Connecter l'appli du Dock », puis « Copier le code ». Colle-le ici.</p><form class="ef" id="cdf"><label>Code<input name="c" autocomplete="off" spellcheck="false"></label><p class="wxw" id="cde" role="alert" hidden></p><button type="submit" class="zf">Se connecter</button></form>`);
- const f=document.getElementById('cdf');f.c.focus();f.onsubmit=async e=>{e.preventDefault();const m=await codeUse(f.c.value),x=document.getElementById('cde');if(m){x.textContent=m;x.hidden=false}else hide()}}
+ show(`${cHead}<h3>Coller le code</h3><p class="note">Dans ton navigateur, là où tu es connecté : ⚙ Réglages, « Appli du Dock », puis « Copier le code ». Colle-le ici.</p><form class="ef" id="cdf"><label>Code<input name="c" autocomplete="off" spellcheck="false"></label><p class="wxw" id="cde" role="alert" hidden></p><button type="submit" class="zf">Se connecter</button></form>`);
+ const f=document.getElementById('cdf');f.c.focus();f.onsubmit=async e=>{e.preventDefault();const m=await codeUse(f.c.value),x=document.getElementById('cde');if(m){x.textContent=m;x.hidden=false}else if(ST.length)close();else hide()}}
 function login(){if(!FA)return;SMSG='';const p=new FA.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
  FA.signInWithPopup(AU,p).catch(e=>{if(/popup-blocked|operation-not-supported/.test((e&&e.code)||''))return location.hostname===SITE?FA.signInWithRedirect(AU,p).catch(authErr):authErr(e);authErr(e)})}
 addEventListener('online',()=>{if(FS)syncNow();else startSync()});
 addEventListener('offline',()=>{if(USER)setS('err')});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&USER&&SYNC!=='ok')syncNow()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sy]');if(!b)return;
- if(b.dataset.sy==='in')login();else if(b.dataset.sy==='cin')codeIn();else if(b.dataset.sy==='cout')codeOut();else if(b.dataset.sy==='out')FA.signOut(AU);else syncNow()});
+ if(b.dataset.sy==='set')nav('reglages');else if(b.dataset.sy==='in')login();else if(b.dataset.sy==='cin')codeIn();else if(b.dataset.sy==='cout')codeOut();else if(b.dataset.sy==='out')FA.signOut(AU);else syncNow()});
 const LIVE='https://claude.ai/artifact/1kXXAqNuNPsy4wfZRwSbdE';
+let SYT={};const VER='25/12/2026';
 function syncUI(){const T={local:FB?'Tes données sont enregistrées sur cet appareil seulement.':'Tes données sont enregistrées sur cet appareil (la synchro entre appareils arrive bientôt).',wait:'Synchronisation…',ok:'☁ Synchronisé sur tous tes appareils',err:'Hors connexion : tes changements seront envoyés plus tard.',
   den:"Accès refusé par les règles Firestore : tes changements restent sur cet appareil. Ton uid : "+(USER?USER.uid:'')};
  ['sync','sync2'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.dataset.s=SYNC;el.textContent=(T[SYNC]||'')+(SMSG?' '+SMSG:'');
   const add=(k,t)=>{const b=document.createElement('button');b.type='button';b.className='syb';b.dataset.sy=k;b.textContent=t;el.append(' ',b)};
-  if(FA&&!USER){if(INAPP&&!TACTILE)add('cin','Coller le code');add('in','Se connecter avec Google')}if(FA&&USER&&!INAPP&&!TACTILE)add('cout','Connecter l\'appli du Dock');if(USER&&SYNC==='den')add('re','Réessayer');if(USER&&id==='sync')add('out','Se déconnecter')});
+  if(id==='sync2')el.hidden=SYNC==='ok'||SYNC==='wait'||!FA&&SYNC==='local';if(FA&&!USER)add('set','Se connecter');if(USER&&SYNC==='den')add('re','Réessayer')});
+ document.getElementById('gdot').hidden=!(SYNC==='err'||SYNC==='den'||SYNC==='local'&&FA);SYT=T;if(pageTop()==='reglages')_set(true);
  try{renderEdBar()}catch(e){}}
 const by={};I.forEach(i=>by[i[0]]=i);
 let uid=0;
@@ -669,8 +682,8 @@ const th=n=>`<span class="zth">${hp(n)?`<img${aut(n)?' class="au"':''} src="${sr
 function show(html){if(zoom.hidden)last=document.activeElement;zc.innerHTML=html;zoom.hidden=false;document.body.style.overflow='hidden';zoom.querySelector('.zbox').scrollTop=0;crumbs();document.getElementById('zx').focus({preventScroll:true})}
 function hide(){zoom.hidden=true;document.body.style.overflow='';if(last&&last.focus)last.focus({preventScroll:true})}
 let ST=[],ext=false,closing=false;
-const lab=id=>id==='completer'?'Compléter':id==='ajouter'?'Ajouter':id==='magasin'?'En magasin':id[0]==='t'?'T'+id.slice(1):'n°'+id.slice(1);const RX=/^([tp]\d+|completer|ajouter|magasin)$/;
-function route(id){if(id==='completer'){_comp();return true}if(id==='ajouter'||id==='magasin'){if(!X)X=newX(id==='magasin'?'shop':'add');_piece();return true}const n=+id.slice(1);if(id[0]==='t'&&byT[n]){_look(n);return true}if(id[0]==='p'&&by[n]){_item(n);return true}return false}
+const lab=id=>id==='completer'?'Compléter':id==='ajouter'?'Ajouter':id==='magasin'?'En magasin':id==='reglages'?'Réglages':id==='widget'?'Widget':id==='dock'?'Appli du Dock':id[0]==='t'?'T'+id.slice(1):'n°'+id.slice(1);const RX=/^([tp]\d+|completer|ajouter|magasin|reglages|widget|dock)$/;
+function route(id){if(id==='reglages'){_set();return true}if(id==='widget'){wgOpen();return true}if(id==='dock'){dockPage();return true}if(id==='completer'){_comp();return true}if(id==='ajouter'||id==='magasin'){if(!X)X=newX(id==='magasin'?'shop':'add');_piece();return true}const n=+id.slice(1);if(id[0]==='t'&&byT[n]){_look(n);return true}if(id[0]==='p'&&by[n]){_item(n);return true}return false}
 function nav(id){if(ST[ST.length-1]===id){route(id);return}ST.push(id);try{location.hash=id}catch(e){}route(id)}
 function openItem(n){nav('p'+n)}function openLook(k){nav('t'+k)}
 function close(){const n=ST.length-(ext?1:0);ST=[];hide();if(ext){ext=false;try{location.replace('#')}catch(e){}}else if(n>0){closing=true;history.go(-n)}}
@@ -747,7 +760,7 @@ zc.addEventListener('click',e=>{const v=e.target.closest('[data-v]');if(v){zc.qu
  const st=e.target.closest('[data-st]');if(st){const n=+st.dataset.sn;if(st.dataset.st)OUT[n]=st.dataset.st;else delete OUT[n];saveOut();afterOut();_item(n);return}
  const rb=e.target.closest('[data-rt]');if(rb){rateSet(rb.closest('[data-dt]').dataset.dt,+rb.dataset.rt);if(!WORN[TODAY]||day.dataset.t)initDay();const id=ST[ST.length-1];if(id)route(id);return}
  const wr=e.target.closest('[data-wr]');if(wr){const k=+wr.dataset.wr;wearToggle(k);_look(k);return}
- if(compClick(e))return;
+ if(e.target.closest('[data-go2],[data-th],[data-ed],[data-maj]')){setClick(e);return}if(compClick(e))return;
  const sb=e.target.closest('[data-sh]');if(sb){shOpen(+sb.dataset.sh,sb);return}
  const sp=e.target.closest('[data-sp]');if(sp){shSet(+sp.dataset.sk,+sp.dataset.sp);return}
  const ee=e.target.closest('[data-e]');if(ee){editItem(+ee.dataset.e);return}
@@ -828,14 +841,13 @@ async function wgOn(){const uid=USER.uid;if(!WG||WGU!==uid){const x=await FS.get
  WGL='';await wgPush(uid)}
 async function wgOff(){const uid=USER.uid,t=WG;await FS.deleteDoc(FS.doc(DB,'widget',t));await FS.deleteDoc(FS.doc(DB,'users',uid,'gr','widget'));WG=null;WGL=''}
 const wgHead='<span class="id" style="font-weight:800;color:var(--mute)">Widget iPhone</span>';
-async function wgOpen(){if(!USER){show(`${wgHead}<h3>Connecte-toi d'abord</h3><p class="note">Le widget lit ton planning en ligne. Touche « Se connecter avec Google » dans la page, puis reviens ici.</p>`);return}
+async function wgOpen(){if(!USER){show(`${wgHead}<h3>Connecte-toi d'abord</h3><p class="note">Le widget lit ton planning en ligne. La suite s'affichera toute seule.</p><button type="button" class="zf" data-sy="in">Se connecter avec Google</button>`);return}
  show(`${wgHead}<h3>Préparation…</h3>`);
  try{await wgOn();const code=(await (await fetch('widget.js',{cache:'no-store'})).text()).replace('__LIEN__',wgLien()).replace('__SITE__',new URL('./',location.href.split('#')[0]).href);
   show(`${wgHead}<h3>Ton widget est prêt</h3><ol style="padding-left:20px;margin:0 0 6px;display:grid;gap:6px"><li>Touche « Copier le code ».</li><li>Ouvre <b>Scriptable</b>, touche <b>+</b>, colle le code, puis nomme le script « Garde-robe ».</li><li>Sur l'écran d'accueil : appui long, <b>Modifier</b>, <b>Ajouter un widget</b>, <b>Scriptable</b>, puis choisis la taille.</li><li>Appui long sur le widget, <b>Modifier le widget</b>, et choisis « Garde-robe » dans <b>Script</b>.</li></ol><p class="note">Le code contient ton lien secret : ne le partage pas.</p><div class="eb"><button type="button" class="zf" id="wgc">Copier le code</button><button type="button" class="zf del" id="wgx">Couper le widget</button></div>`);
   document.getElementById('wgc').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(code);b.textContent='✓ Code copié'}catch(_){const t=document.createElement('textarea');t.value=code;t.readOnly=true;t.style.cssText='width:100%;height:160px;margin-top:12px;font:12px monospace';b.parentNode.after(t);t.focus();t.select();b.textContent='Copie le texte ci-dessous'}};
   document.getElementById('wgx').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer : couper le widget';return}try{await wgOff();show(`${wgHead}<h3>Widget coupé</h3><p class="note">L'ancien lien ne donne plus rien. Tu peux supprimer le widget de l'écran d'accueil.</p>`)}catch(_){b.textContent='Échec, réessaie'}};
  }catch(e){show(`${wgHead}<h3>Ça n'a pas marché</h3><p class="note">${/permission/.test((e&&e.code)||'')?"La règle Firebase du widget n'est pas encore en place (Firestore › Règles).":'Vérifie ta connexion, puis réessaie.'}</p>`)}}
-document.getElementById('wgb').addEventListener('click',wgOpen);
 /* ---- Choisir la tenue d'un jour ---- */
 const JL=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],MOI=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const wpEl=document.getElementById('wp'),wpI=document.getElementById('wpi'),wpR=document.getElementById('wpr'),wpQ=document.getElementById('wpq'),wpS=document.getElementById('wps'),toastEl=document.getElementById('toast');
@@ -882,7 +894,7 @@ renderWeek();
 function reapply0(){I.length=0;I0.forEach(x=>I.push(x.slice()));T.length=0;T0.forEach(x=>T.push([x[0],x[1],x[2],x[3].slice(),x[4],x[5]]));
  applyAdd();applyEd();applyLk();Object.keys(by).forEach(k=>delete by[k]);I.forEach(i=>by[i[0]]=i);rebuild();refresh();initDay();renderWeek()}
 function reapply(){reapply0();if(WP&&WP.ask==null){const y=wpR.scrollTop;wpDraw();wpR.scrollTop=y}
- if(!zoom.hidden&&ST.length&&!document.querySelector('#zc form')){if(!route(ST[ST.length-1]))close()}}
+ if(!zoom.hidden&&ST.length&&!/^(widget|dock|reglages)$/.test(ST[ST.length-1])&&!document.querySelector('#zc form')){if(!route(ST[ST.length-1]))close()}}
 /* ---- Compléter une tenue ---- */
 let CP=[],CG='';
 const skipP=i=>/Sport|Maison|trier|Doublon|deux/i.test(i[7]||'');
@@ -909,6 +921,24 @@ function compClick(e){const a=e.target.closest('[data-cp]');if(a){const n=+a.dat
  const sv=e.target.closest('[data-cs]');if(sv){const P=proposals()[+sv.dataset.cs];if(!P)return true;const k=Math.max(...T.map(t=>t[0]),0)+1;
   LK[k]={p:P,name:'Tenue complétée',occ:'Quotidien'};saveLk();reapply();openLook(k);return true}
  return false}
+/* ---- Réglages ---- */
+function _set(garde){const z=zoom.querySelector('.zbox'),y=garde?z.scrollTop:0,th0=document.documentElement.dataset.theme||'',nm=Object.keys(ED).length+Object.keys(LK).length+Object.keys(ADD).length;
+ const L=(a,t,d,c='')=>`<button type="button" class="sl ${c}" ${a}><span>${t}${d?`<small>${d}</small>`:''}</span>${c?'':'<b aria-hidden="true">›</b>'}</button>`,I0_=(t,d)=>`<div class="sl"><span>${t}${d?`<small>${d}</small>`:''}</span></div>`;
+ const act=document.activeElement&&zc.contains(document.activeElement)&&document.activeElement.dataset.rk;
+ const html=`<h3>Réglages</h3><div class="set">
+ <div><h4>Compte et synchronisation</h4><div class="sg">${I0_(USER?esc(USER.email||'Connecté'):'Pas connecté',esc((SYT[SYNC]||'')+(SMSG?' '+SMSG:'')))}${!FA?'':USER?`${SYNC==='den'||SYNC==='err'?L('data-sy="re"','Réessayer','','go'):''}${L('data-sy="out"','Se déconnecter','','red')}`:`${INAPP&&!TACTILE?L('data-sy="cin"','Coller le code','','go'):''}${L('data-sy="in"','Se connecter avec Google','','go')}`}</div></div>
+ <div><h4>Sur tes appareils</h4><div class="sg">${L('data-go2="widget"','Widget iPhone','Ta tenue du jour sur l\'écran d\'accueil, avec Scriptable')}${TACTILE?'':L('data-go2="dock"','Appli du Dock',INAPP?(USER?'Connectée':'Pas encore connectée'):'La connecter avec un code, une seule fois')}</div></div>
+ <div><h4>Affichage</h4><div class="sg"><div class="sl w"><span>Apparence</span><div class="seg" role="group" aria-label="Apparence">${[['','Auto'],['light','Clair'],['dark','Sombre']].map(([v,t])=>`<button type="button" data-th="${v}" data-rk="th${v}" aria-pressed="${v===th0}">${t}</button>`).join('')}</div></div></div></div>
+ <div><h4>Mes modifications</h4><div class="sg">${I0_(nm?nm+' modification'+(nm>1?'s':''):'Aucune modification','Pièces et tenues que tu as ajoutées ou changées')}${nm?L('data-ed="cp"','Copier mes modifications','Une copie de secours, à coller où tu veux')+(Object.keys(ED).length+Object.keys(LK).length?L('data-ed="rs"','Tout remettre comme à l\'origine','','red'):''):''}</div></div>
+ <div><h4>L'appli</h4><div class="sg">${I0_('Version du '+VER)}${L('data-maj','Mettre l\'appli à jour','Si une nouveauté n\'apparaît pas')}</div></div></div>`;
+ if(garde){zc.innerHTML=html;z.scrollTop=y;if(act){const b=zc.querySelector(`[data-rk="${act}"]`);if(b)b.focus({preventScroll:true})}}else show(html)}
+async function setClick(e){const g=e.target.closest('[data-go2]');if(g){nav(g.dataset.go2);return true}
+ const t=e.target.closest('[data-th]');if(t){const v=t.dataset.th;if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;try{v?localStorage.setItem('gr-theme',v):localStorage.removeItem('gr-theme')}catch(x){}_set(true);return true}
+ const d=e.target.closest('[data-ed]');if(d){const sp=d.querySelector('span');if(d.dataset.ed==='cp'){const x='Modifications garde-robe : '+JSON.stringify({pieces:ED,tenues:LK,ajouts:ADD});try{await navigator.clipboard.writeText(x);sp.textContent='✓ Copié'}catch(_){sp.textContent='La copie a échoué'}}
+  else if(d.dataset.ok){const a=cl(ED),b=cl(LK);ED={};LK={};saveEd();saveLk();reapply();_set(true);toast('Modifications annulées',()=>{ED=a;LK=b;saveEd();saveLk();reapply();if(pageTop()==='reglages')_set(true)})}else{d.dataset.ok=1;sp.innerHTML='Confirmer : tout remettre<small>Tes tenues créées et tes changements de pièces seront perdus sur tous tes appareils</small>'}return true}
+ const m=e.target.closest('[data-maj]');if(m){m.querySelector('span').textContent='Mise à jour…';if(navigator.onLine===false){m.querySelector('span').textContent='Pas de connexion internet';return true}
+  try{const w=await navigator.serviceWorker.getRegistration();if(w)await w.update()}catch(x){}try{const c=await fetch('index.html',{cache:'reload'});if(!c.ok)throw 0}catch(x){}location.replace(location.pathname);return true}}
+['gear','gear2'].forEach(i=>document.getElementById(i).addEventListener('click',()=>nav('reglages')));
 document.getElementById('complete').addEventListener('click',()=>nav('completer'));
 /* ---- + Ajouter une pièce / En magasin ---- */
 const lab3=h=>{const f=x=>{x=parseInt(h.substr(x,2),16)/255;return x>.04045?((x+.055)/1.055)**2.4:x/12.92},r=f(1),g=f(3),b=f(5),q=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
