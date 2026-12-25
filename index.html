@@ -21,6 +21,12 @@ svg .o{stroke:var(--edge);stroke-width:1.4;stroke-linejoin:round}svg .l{stroke:v
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{.top{background:none!important;color:#000!important}.chips,.daybtn,#banner{display:none!important}.card,.it{break-inside:avoid}}
 </style>
+<script>/* Garde-fou : un problème est noté (Réglages) et, si l'appli n'a pas fini de démarrer, on le dit au lieu de laisser des boutons morts */
+function grErr(m){try{localStorage.setItem('gr-err',JSON.stringify({d:new Date().toISOString(),m:String(m).slice(0,400)}))}catch(e){}}
+addEventListener('error',e=>{if(e.message)grErr(e.message+' (ligne '+e.lineno+')')});
+addEventListener('load',()=>{if(window.GR_OK)return;const d=document.createElement('div');d.id='grko';d.setAttribute('role','alert');d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;max-width:520px;margin:auto;background:#fff;color:#16181d;border:2px solid #e0662c;border-radius:14px;padding:14px 16px;font:16px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';
+ d.innerHTML='<b>L\'appli n\'a pas fini de démarrer.</b><br>Tes données ne sont pas perdues. Recharge la page ; si ça revient, envoie une capture à Claude.<br><small id="grkom" style="color:#5d6470"></small><br><button type="button" style="margin-top:10px;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#e0662c;color:#fff;font:inherit;font-weight:700">Recharger</button>';
+ document.body.append(d);try{d.querySelector('#grkom').textContent=JSON.parse(localStorage.getItem('gr-err')||'{}').m||''}catch(e){}d.querySelector('button').onclick=()=>location.reload()});</script>
 <script>try{const t=localStorage.getItem('gr-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -303,6 +309,7 @@ footer ul{margin:8px 0 0;padding-left:20px}
 
 <script>
 {
+const essai=(nom,f)=>{try{return f()}catch(e){grErr(nom+' : '+((e&&e.message)||e));console.error(nom,e)}};
 const G={H:'T-shirts et polos',C:'Chemises',M:'Pulls et gilets',S:'Sweats',J:'Jeans',P:'Pantalons',V:'Vestes et manteaux',K:'Chaussures',A:'Accessoires'};
 const SH={
 tee:{d:'M20 8 26 6Q30 11 34 6L40 8 53 18 47 26 42 22V54H18V22L13 26 7 18Z'},
@@ -409,6 +416,7 @@ let SEED={};try{SEED={"looks": {"51": {"name": "Col roulé chic", "occ": "Soiré
 const I0=JSON.parse(JSON.stringify(I)),T0=JSON.parse(JSON.stringify(T));
 let ED={};try{ED=JSON.parse(localStorage.getItem('gr-edits')||'{}')||{}}catch(e){}
 let OUT={},WORN={},PLAN={},RT={};try{OUT=JSON.parse(localStorage.getItem('gr-out')||'{}')||{};WORN=JSON.parse(localStorage.getItem('gr-worn')||'{}')||{};PLAN=JSON.parse(localStorage.getItem('gr-plan')||'{}')||{};RT=JSON.parse(localStorage.getItem('gr-rate')||'{}')||{}}catch(e){}
+for(const d in PLAN)if(!PLAN[d]||typeof PLAN[d]!=='object')delete PLAN[d];
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const TODAY=iso(new Date());
 const dAgo=x=>Math.round((Date.parse(TODAY)-Date.parse(x))/864e5);
@@ -453,12 +461,12 @@ let pT=null,pN=0,pBusy=false;async function getPhotos(uid){if(pBusy)return;pBusy
  for(const k in ADD){const id=ADD[k].ph;if(!id||IMG[id]||!/^ph-[a-z0-9]+$/.test(id))continue;
   try{const d=await FS.getDoc(FS.doc(DB,'users',uid,'gr',id)),v=d.exists()&&d.data();if(v&&okImg(v.s)&&okImg(v.b)){await keepPhoto(id,{s:v.s,b:v.b,up:uid});got=true}else miss=true}catch(e){miss=true}}
  pBusy=false;if(got){pN=0;softReapply()}clearTimeout(pT);if(miss&&pN++<6)pT=setTimeout(()=>{if(USER&&USER.uid===uid)getPhotos(uid)},8000)}
-function applyEd(){for(const k in ED){const e=ED[k],i=I.findIndex(x=>x[0]==k);if(i<0)continue;
+function applyEd(){for(const k in ED){const e=ED[k];if(!e||typeof e!=='object')continue;const i=I.findIndex(x=>x[0]==k);if(i<0)continue;
  if(e.del){I.splice(i,1);T.forEach(t=>t[3]=t[3].filter(n=>n!=k));continue}
  const it=I[i];if(e.name)it[1]=e.name;if(e.color)it[4]=e.color;if(e.group&&G[e.group])it[3]=e.group;if('flag' in e)it[7]=e.flag;}}
 applyAdd();applyEd();
 let LK={};try{LK=JSON.parse(localStorage.getItem('gr-looks')||'{}')||{}}catch(e){}
-function applyLk(){for(const k in LK){const v=LK[k],t=T.find(x=>x[0]==k);const p=(v.p||[]).filter(n=>I.some(i=>i[0]==n));
+function applyLk(){for(const k in LK){const v=LK[k];if(!v||typeof v!=='object')continue;const t=T.find(x=>x[0]==k);const p=(v.p||[]).filter(n=>I.some(i=>i[0]==n));
  if(v.del){const i=T.indexOf(t);if(i>=0)T.splice(i,1);continue}
  if(t){t[3]=p;if(v.name)t[1]=v.name;if(v.occ)t[2]=v.occ}else T.push([+k,v.name||'Ma tenue',v.occ||'Quotidien',p,'Tenue créée par toi.',0])}}
 applyLk();
@@ -611,8 +619,8 @@ function svg(it){
 }
 const PH=new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 51, 52, 53, 54, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 78, 79, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93]);
 const ob=n=>OUT[n]?`<b class="out">${OUT[n]==='lavage'?'Au lavage':'De côté'}</b>`:'';
-const tile=it=>hp(it[0])?`<div class="v ph${OUT[it[0]]?' off':''}"><img${aut(it[0])?' class="au"':''} src="${srcS(it[0])}" alt="" loading="lazy"><i>${it[0]}</i>${aut(it[0])?'':`<span class="mini">${svg(it)}</span>`}${ob(it[0])}</div>`:`<div class="v${OUT[it[0]]?' off':''}"><i>${it[0]}</i>${svg(it)}${ob(it[0])}</div>`;
-const vig=n=>{const it=by[n];return `<div>${tile(it)}<div class="cap">${esc(it[1])}</div></div>`};
+const tile=it=>!it?'':hp(it[0])?`<div class="v ph${OUT[it[0]]?' off':''}"><img${aut(it[0])?' class="au"':''} src="${srcS(it[0])}" alt="" loading="lazy"><i>${it[0]}</i>${aut(it[0])?'':`<span class="mini">${svg(it)}</span>`}${ob(it[0])}</div>`:`<div class="v${OUT[it[0]]?' off':''}"><i>${it[0]}</i>${svg(it)}${ob(it[0])}</div>`;
+const vig=n=>{const it=by[n];return !it?'':`<div>${tile(it)}<div class="cap">${esc(it[1])}</div></div>`};
 const use={};T.forEach(t=>t[3].forEach(n=>(use[n]=use[n]||[]).push(t[0])));
 
 document.getElementById('nI').textContent=I.length;
@@ -672,7 +680,7 @@ function renderPcat(){const el=document.getElementById('pcat');document.getEleme
  el.innerHTML=[['','Toutes ('+I.length+')'],...Object.keys(G).filter(g=>I.some(i=>i[3]===g)).map(g=>[g,G[g]+' ('+I.filter(i=>i[3]===g).length+')'])].map(([g,l])=>`<button type="button" data-g="${g}" aria-pressed="${g===pcat}">${esc(l)}</button>`).join('')}
 function renderOutBar(){const el=document.getElementById('outbar');const l=Object.keys(OUT).filter(n=>OUT[n]==='lavage'),c=Object.keys(OUT).filter(n=>OUT[n]==='cote');el.hidden=!(l.length||c.length);el.innerHTML=`${l.length?`<span><b>Au lavage :</b> ${l.map(n=>`<button type="button" data-on="${n}">n°${n}</button>`).join(' ')} <button type="button" class="zf sec" id="lvok">Tout est propre</button></span>`:''}${c.length?`<span><b>De côté :</b> ${c.map(n=>`<button type="button" data-on="${n}">n°${n}</button>`).join(' ')}</span>`:''}`}
 function renderCat(){if(pcat&&!G[pcat])pcat='';renderPcat();renderOutBar();cat.innerHTML=Object.keys(G).filter(g=>!pcat||g===pcat).map(g=>{const its=I.filter(i=>i[3]===g&&(!only||isT(i))).sort(SORTS[psort]||SORTS.num);if(!its.length)return '';return `<div class="grp"><h3>${G[g]} <span style="color:var(--mute);font-weight:600;font-size:16px">${its.length}</span></h3><div class="items">${its.map(i=>`<button class="it" type="button" data-n="${i[0]}">${tile(i)}<div class="cap">${esc(i[1])}</div><div class="use">${use[i[0]]?use[i[0]].length+' tenue'+(use[i[0]].length>1?'s':''):'Pas encore utilisée'}${psort==='old'?` · ${lastP(i[0])?'portée '+agoTxt(lastP(i[0])):'jamais portée'}`:''}</div>${i[7]?`<span class="flag${/trier|Doublon|deux/.test(i[7])?'':' n'}">${esc(i[7])}</span>`:''}</button>`).join('')}</div></div>`}).join('')||'<p class="sub">Aucune pièce.</p>'}
-renderCat();
+essai('pièces',()=>{renderCat();});
 const tri=document.getElementById('tri');tri.addEventListener('click',()=>{only=!only;tri.setAttribute('aria-pressed',only);tri.textContent=only?'Voir toutes les pièces':'Voir seulement les pièces à trier';renderCat()});
 cat.addEventListener('click',e=>{const b=e.target.closest('.it');if(b)openItem(+b.dataset.n)});
 document.getElementById('outbar').addEventListener('click',e=>{const b=e.target.closest('[data-on]');if(b){openItem(+b.dataset.on);return}if(e.target.id==='lvok'){Object.keys(OUT).forEach(n=>{if(OUT[n]==='lavage')delete OUT[n]});saveOut();afterOut()}});
@@ -682,8 +690,8 @@ document.getElementById('pcat').addEventListener('click',e=>{const b=e.target.cl
 const zoom=document.getElementById('zoom'),zc=document.getElementById('zc');let last=null;
 const bigImg=it=>hp(it[0])?`<div class="big"><img src="${srcB(it[0])}" alt="${esc(it[1])}"><i>${it[0]}</i><span class="mini">${svg(it)}</span></div>`:`<div class="big"><i>${it[0]}</i>${svg(it)}</div>`;
 const byT={};T.forEach(t=>byT[t[0]]=t);
-initDay();
-const th=n=>`<span class="zth">${hp(n)?`<img${aut(n)?' class="au"':''} src="${srcS(n)}" alt="" loading="lazy">`:svg(by[n])}</span>`;
+essai('tenue du jour',()=>{initDay();});
+const th=n=>!by[n]?'':`<span class="zth">${hp(n)?`<img${aut(n)?' class="au"':''} src="${srcS(n)}" alt="" loading="lazy">`:svg(by[n])}</span>`;
 function show(html){if(zoom.hidden)last=document.activeElement;zc.innerHTML=html;zoom.hidden=false;document.body.style.overflow='hidden';zoom.querySelector('.zbox').scrollTop=0;crumbs();document.getElementById('zx').focus({preventScroll:true})}
 function hide(){zoom.hidden=true;document.body.style.overflow='';if(last&&last.focus)last.focus({preventScroll:true})}
 let ST=[],ext=false,closing=false;
@@ -797,9 +805,9 @@ const BUY=[
 ['Une montre habillée','Orient Bambino, cadran vert (rappelle tes yeux) ou ivoire (va avec tout), bracelet cuir marron. Pour les dîners et les tenues habillées : tes montres connectées couvrent déjà le sport et le quotidien.','275 à 315 €'],
 ['Des baskets en daim gris (optionnel)','Adidas Gazelle grises : elles adoucissent les tenues en coupe large et les looks gris et noir. Facultatif, tu as déjà les Adidas en daim pétrole (70).','environ 80 à 95 €']
 ];
-document.getElementById('ads').innerHTML=AD.map((a,k)=>!by[a[0]]?'':`<article class="ad">${tile(by[a[0]])}<div><h3>${esc(a[1])}</h3><p>${esc(a[2])}</p><span class="price">${a[3]} €</span><button type="button" class="cp" data-k="${k}">Copier l'annonce</button></div></article>`).join('');
+essai('annonces',()=>{document.getElementById('ads').innerHTML=AD.map((a,k)=>!by[a[0]]?'':`<article class="ad">${tile(by[a[0]])}<div><h3>${esc(a[1])}</h3><p>${esc(a[2])}</p><span class="price">${a[3]} €</span><button type="button" class="cp" data-k="${k}">Copier l'annonce</button></div></article>`).join('');});
 document.getElementById('ads').addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;const a=AD[+b.dataset.k];try{await navigator.clipboard.writeText(a[1]+'\n\n'+a[2]);b.textContent='Copiée ✓'}catch(x){const r=document.createRange();r.selectNodeContents(b.parentNode);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Texte sélectionné'}setTimeout(()=>b.textContent='Copier l\'annonce',2500)});
-document.getElementById('buy').innerHTML=BUY.map((b,k)=>`<div class="b"><span class="n">${k+1}</span><div><h3>${esc(b[0])}</h3><p>${esc(b[1])}</p></div><span class="pr">${esc(b[2])}</span></div>`).join('');
+essai('achats',()=>{document.getElementById('buy').innerHTML=BUY.map((b,k)=>`<div class="b"><span class="n">${k+1}</span><div><h3>${esc(b[0])}</h3><p>${esc(b[1])}</p></div><span class="pr">${esc(b[2])}</span></div>`).join('');});
 
 const edbar=document.getElementById('edbar');
 function renderEdBar(){const a=Object.keys(ED).length,b=Object.keys(LK).length,n=a+b;edbar.style.display=n?'block':'none';
@@ -897,7 +905,7 @@ wpEl.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.st
  if(e.key!=='Tab')return;const L=[...wpEl.querySelectorAll('button,input')].filter(x=>x.offsetParent!==null),a=L[0],z=L[L.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
 document.getElementById('week').addEventListener('click',e=>{const c=e.target.closest('[data-ch]');if(c){wpOpen(c.dataset.ch);return}const t=e.target.closest('[data-t]');if(t)openLook(+t.dataset.t)});
 document.getElementById('planwk').addEventListener('click',()=>{weekDays().forEach(dt=>{const p=PLAN[dt];if(!p||!byT[p.k]||!avail(byT[p.k])||wxBad(byT[p.k],p.wx))planDay(dt)});prunePlan();savePlan();renderWeek();if(!WORN[TODAY])initDay()});
-renderWeek();
+essai('semaine',()=>{renderWeek();});
 function reapply0(){I.length=0;I0.forEach(x=>I.push(x.slice()));T.length=0;T0.forEach(x=>T.push([x[0],x[1],x[2],x[3].slice(),x[4],x[5]]));
  applyAdd();applyEd();applyLk();Object.keys(by).forEach(k=>delete by[k]);I.forEach(i=>by[i[0]]=i);rebuild();refresh();initDay();renderWeek()}
 function reapply(){reapply0();if(WP&&WP.ask==null){const y=wpR.scrollTop;wpDraw();wpR.scrollTop=y}
@@ -937,7 +945,7 @@ function _set(garde){const z=zoom.querySelector('.zbox'),y=garde?z.scrollTop:0,t
  <div><h4>Sur tes appareils</h4><div class="sg">${L('data-go2="widget"','Widget iPhone','Ta tenue du jour sur l\'écran d\'accueil, avec Scriptable')}${TACTILE?'':L('data-go2="dock"','Appli du Dock',INAPP?(USER?'Connectée':'Pas encore connectée'):'La connecter avec un code, une seule fois')}</div></div>
  <div><h4>Affichage</h4><div class="sg"><div class="sl w"><span>Apparence</span><div class="seg" role="group" aria-label="Apparence">${[['','Auto'],['light','Clair'],['dark','Sombre']].map(([v,t])=>`<button type="button" data-th="${v}" data-rk="th${v}" aria-pressed="${v===th0}">${t}</button>`).join('')}</div></div></div></div>
  <div><h4>Mes modifications</h4><div class="sg">${I0_(nm?nm+' modification'+(nm>1?'s':''):'Aucune modification','Pièces et tenues que tu as ajoutées ou changées')}${nm?L('data-ed="cp"','Copier mes modifications','Une copie de secours, à coller où tu veux')+(Object.keys(ED).length+Object.keys(LK).length?L('data-ed="rs"','Tout remettre comme à l\'origine','','red'):''):''}</div></div>
- <div><h4>L'appli</h4><div class="sg">${I0_('Version du '+VER)}${L('data-maj','Mettre l\'appli à jour','Si une nouveauté n\'apparaît pas')}</div></div></div>`;
+ <div><h4>L'appli</h4><div class="sg">${I0_('Version du '+VER)}${(()=>{try{const x=JSON.parse(localStorage.getItem('gr-err')||'null');return x?I0_('Dernier problème noté',esc(fmtD(x.d.slice(0,10))+' : '+x.m)):''}catch(e){return ''}})()}${L('data-maj','Mettre l\'appli à jour','Si une nouveauté n\'apparaît pas')}</div></div></div>`;
  if(garde){zc.innerHTML=html;z.scrollTop=y;if(act){const b=zc.querySelector(`[data-rk="${act}"]`);if(b)b.focus({preventScroll:true})}}else show(html)}
 async function setClick(e){const g=e.target.closest('[data-go2]');if(g){nav(g.dataset.go2);return true}
  const t=e.target.closest('[data-th]');if(t){const v=t.dataset.th;if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;try{v?localStorage.setItem('gr-theme',v):localStorage.removeItem('gr-theme')}catch(x){}_set(true);return true}
@@ -1031,13 +1039,14 @@ async function keepX(){const x=X;if(!x||x.busy)return;x.busy=true;const n=Math.m
 zc.addEventListener('click',e=>{const b=e.target.closest('[data-cmp]');if(b){CP=[+b.dataset.cmp];CG='';nav('completer')}});
 document.getElementById('addp').addEventListener('click',()=>{X=newX('add');nav('ajouter')});
 document.querySelectorAll('.shopb').forEach(b=>b.addEventListener('click',()=>{X=newX('shop');nav('magasin')}));
-loadPhotos();
-startSync();
+essai('photos',()=>{loadPhotos();});
+essai('synchro',()=>{startSync();});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.getElementById('newlook').addEventListener('click',()=>{const k=Math.max(...T.map(t=>t[0]),0)+1;draft=null;editLook(k,true)});
-renderEdBar();
-renderSea();update();
+essai('modifications',()=>{renderEdBar();});
+essai('tenues',()=>{renderSea();update();});
 {const h=location.hash.slice(1);if(RX.test(h)){ST=[h];ext=true;if(!route(h)){ST=[];ext=false}}}
+window.GR_OK=1;
 }
 </script>
 </body>

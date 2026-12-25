@@ -28,3 +28,7 @@ match /widget/{id} {
   allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
 }
 ```
+
+## Tests
+
+`python3 tests/robuste.py 40` ouvre l'appli avec des données abîmées au hasard et vérifie qu'elle démarre toujours. À lancer avant chaque mise en ligne.
