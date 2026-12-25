@@ -556,20 +556,25 @@ const INAPP=matchMedia('(display-mode: standalone)').matches||navigator.standalo
 const cHead='<span class="id" style="font-weight:800;color:var(--mute)">Appli du Dock</span>';
 /* pages réglages, widget et Dock : redessinées quand la connexion change */
 const pageTop=()=>zoom.hidden?'':ST[ST.length-1]||'';
-function pageAuth(){const p=pageTop();if(p==='reglages'||p==='dock'||p==='widget')route(p)}
+let dockVu=false;
+/* appli du Dock pas connectée : l'écran de connexion s'ouvre tout seul, une fois par ouverture */
+function pageAuth(){const p=pageTop();if(INAPP&&!TACTILE&&!USER&&!dockVu&&zoom.hidden){dockVu=true;nav('dock');return}if(p==='reglages'||p==='dock'||p==='widget')route(p)}
 function dockPage(){if(!FA){show(`${cHead}<h3>Chargement…</h3>`);return}if(INAPP&&!USER){codeIn(true);return}
  show(INAPP?`${cHead}<h3>Cette appli est connectée</h3><p class="note">Tu n'as rien à faire.</p>`:USER?`${cHead}<h3>Connecter l'appli du Dock</h3><p class="note">Touche le bouton et choisis ton compte Google. Tu auras un code à copier, puis à coller dans l'appli du Dock.</p><button type="button" class="zf" data-sy="cout">Créer le code</button>`:`${cHead}<h3>Connecte-toi d'abord ici</h3><p class="note">Ce navigateur n'est pas connecté. Connecte-toi, la suite s'affichera toute seule.</p><button type="button" class="zf" data-sy="in">Se connecter avec Google</button>`)}
 async function codeOut(){const p=new FA.GoogleAuthProvider();p.setCustomParameters({login_hint:USER.email||''});let c;
  try{const x=await FA.signInWithPopup(AU,p);c=FA.GoogleAuthProvider.credentialFromResult(x)}catch(e){authErr(e);return}
  if(!c||!(c.idToken||c.accessToken)){authErr({code:'code-absent'});return}
  const code='GR1.'+btoa(JSON.stringify([c.idToken||'',c.accessToken||'']));
- show(`${cHead}<h3>Copie, puis colle dans l'appli</h3><p class="note">Ouvre ensuite l'appli du Dock : ⚙ Réglages, puis « Coller le code ». Il marche une heure. Ne l'envoie à personne : il ouvre ton compte sur cette appli.</p><button type="button" class="zf" id="cdc">Copier le code</button>`);
+ show(`${cHead}<h3>Copie, puis colle dans l'appli</h3><p class="note">Ouvre ensuite l'appli du Dock et appuie sur <b>Cmd + V</b>. Il marche une heure. Ne l'envoie à personne : il ouvre ton compte sur cette appli.</p><button type="button" class="zf" id="cdc">Copier le code</button>`);
  document.getElementById('cdc').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(code);b.textContent='✓ Copié. Ouvre l\'appli du Dock'}catch(_){const t=document.createElement('textarea');t.value=code;t.readOnly=true;t.style.cssText='width:100%;height:110px;margin-top:12px;font:12px monospace';b.after(t);t.select();b.textContent='Copie le texte ci-dessous'}}}
 async function codeUse(v){const m=/^GR1\.([A-Za-z0-9+/=]+)$/.exec((v||'').trim());if(!m)return "Ce n'est pas le bon code : recopie-le depuis ton navigateur.";
  try{const [i,a]=JSON.parse(atob(m[1]));await FA.signInWithCredential(AU,FA.GoogleAuthProvider.credential(i||null,a||null));try{navigator.clipboard.writeText('').catch(()=>{})}catch(_){}return ''}catch(e){return /network/.test((e&&e.code)||'')?'Pas de connexion internet : réessaie.':'Ce code a expiré : refais-en un dans ton navigateur.'}}
+/* Cmd+V n'importe où dans la page, avec un code copié */
+document.addEventListener('paste',async e=>{const t=(e.clipboardData&&e.clipboardData.getData('text')||'').trim();if(!/^GR1\./.test(t)||!FA||USER)return;e.preventDefault();
+ const m=await codeUse(t);if(m){if(!document.getElementById('cde'))codeIn(true);const x=document.getElementById('cde');if(x){x.textContent=m;x.hidden=false}}else if(ST.length)close();else hide()});
 async function codeIn(calme){if(!FA)return;let t='';if(!calme)try{t=await navigator.clipboard.readText()}catch(e){}
  if(/^\s*GR1\./.test(t)&&!(await codeUse(t)))return;
- show(`${cHead}<h3>Coller le code</h3><p class="note">Dans ton navigateur, là où tu es connecté : ⚙ Réglages, « Appli du Dock », puis « Copier le code ». Colle-le ici.</p><form class="ef" id="cdf"><label>Code<input name="c" autocomplete="off" spellcheck="false"></label><p class="wxw" id="cde" role="alert" hidden></p><button type="submit" class="zf">Se connecter</button></form>`);
+ show(`${cHead}<h3>Connecter cette appli</h3><p class="note">Dans ton navigateur, là où tu es connecté : ⚙ Réglages, « Appli du Dock », « Créer le code », puis « Copier le code ». Reviens ici et appuie sur <b>Cmd + V</b>.</p><form class="ef" id="cdf"><label>Code<input name="c" autocomplete="off" spellcheck="false"></label><p class="wxw" id="cde" role="alert" hidden></p><button type="submit" class="zf">Se connecter</button></form>`);
  const f=document.getElementById('cdf');f.c.focus();f.onsubmit=async e=>{e.preventDefault();const m=await codeUse(f.c.value),x=document.getElementById('cde');if(m){x.textContent=m;x.hidden=false}else if(ST.length)close();else hide()}}
 function login(){if(!FA)return;SMSG='';const p=new FA.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
  FA.signInWithPopup(AU,p).catch(e=>{if(/popup-blocked|operation-not-supported/.test((e&&e.code)||''))return location.hostname===SITE?FA.signInWithRedirect(AU,p).catch(authErr):authErr(e);authErr(e)})}
