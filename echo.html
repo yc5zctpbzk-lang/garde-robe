@@ -47,7 +47,33 @@ main{position:absolute;top:0;right:0;bottom:0;left:0;padding:3vh 3.5vw;display:g
 #suite b{display:block;font-weight:800;font-size:clamp(17px,3.8vh,32px);line-height:1.15}
 #pied,#alerte{font-size:clamp(13px,2.5vh,18px);color:var(--d)}#pied{margin-top:.6vh;display:flex;justify-content:space-between;align-items:center;gap:12px}#pied a{margin-left:auto}
 #pied a{color:inherit;padding:6px 0}
-@media(prefers-reduced-motion:reduce){body{transition:none}}
+/* les écrans qui tournent */
+.ec{animation:entre .5s ease-out}
+@keyframes entre{from{opacity:0}to{opacity:1}}
+html{touch-action:pan-y}
+#sem,#hor{position:absolute;top:0;right:0;bottom:0;left:0;padding:3vh 3.5vw 7vh;display:flex;flex-direction:column}
+#sem h2{font-weight:800;font-size:clamp(24px,6.4vh,52px);letter-spacing:-.02em}
+#cases{flex:1;min-height:0;display:flex;gap:1.4vw;margin-top:2.4vh}
+#cases button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;background:rgba(255,255,255,.5);border-radius:20px;padding:1.6vh .7vw}
+#cases .auj{background:rgba(255,255,255,.9)}
+#cases small{font-weight:600;color:var(--d);font-size:clamp(13px,min(3vh,1.7vw),24px);white-space:nowrap}
+#cases .t{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:.6vh 0}
+#cases .t div{position:relative;flex:none}
+#cases .t .pc{position:absolute}
+#cases b{hyphens:auto;font-weight:800;font-size:clamp(13px,min(2.9vh,1.55vw),24px);line-height:1.15;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-height:2.3em}
+#cases i{font-style:normal;font-weight:600;color:var(--d);font-size:clamp(13px,min(2.8vh,1.5vw),22px);margin-top:.5vh;white-space:nowrap}
+#hor{align-items:center;justify-content:center;text-align:center}
+#grand{font-weight:800;font-size:min(48vh,30vw);line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#hor p{font-weight:600;font-size:clamp(20px,6vh,50px);margin-top:2vh}
+#hor #hmeteo{color:var(--d);font-size:clamp(17px,4.4vh,36px);margin-top:1vh}
+#points{position:absolute;left:0;right:0;bottom:1.6vh;display:flex;justify-content:center;gap:10px;pointer-events:none}
+#points span{width:9px;height:9px;border-radius:9px;background:var(--e);opacity:.22}
+#points .ici{opacity:.8;width:24px}
+body.nuit #cases button{background:rgba(255,255,255,.06)}
+body.nuit #cases .t{opacity:.45}
+body.nuit #points{display:none}
+@media(orientation:portrait){#cases{flex-wrap:wrap}#cases button{flex-basis:30%}}
+@media(prefers-reduced-motion:reduce){body{transition:none}.ec{animation:none}}
 #lier{position:absolute;top:0;right:0;bottom:0;left:0;padding:4vh 6vw;display:flex;flex-direction:column;justify-content:center;gap:2.4vh}
 #lier h1{font-weight:800;font-size:clamp(26px,7vh,56px);letter-spacing:-.02em}
 #code{font-weight:800;font-size:clamp(44px,17vh,130px);line-height:1;letter-spacing:.06em;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -67,6 +93,9 @@ main{position:absolute;top:0;right:0;bottom:0;left:0;padding:3vh 3.5vw;display:g
   <div id="pied"><button type="button" id="garde" hidden>Ne plus garder à l'écran</button><a href="./?complet">Appli complète</a></div>
  </section>
 </main>
+<section id="sem" hidden><h2>Ta semaine</h2><div id="cases"></div></section>
+<section id="hor" hidden><div id="grand"></div><p id="hdate"></p><p id="hmeteo"></p></section>
+<div id="points" aria-hidden="true" hidden></div>
 <button type="button" id="touche" hidden>Touche pour garder à l'écran</button>
 <video id="veille" muted loop playsinline preload="none" src="media/veille.mp4" aria-hidden="true" tabindex="-1"></video>
 <section id="lier" hidden>
@@ -86,7 +115,7 @@ function met(k,v){mem[k]=v;try{if(v===null)localStorage.removeItem(k);else local
 var pad=function(n){return ('0'+n).slice(-2)},iso=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 var plus=function(n){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d};
 var JOURS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'],MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
-var D=null,vue=0,retour=0,vieux=false;
+var D=null,vue=0,vieux=false;
 
 /* ---- lecture ---- */
 function lire(id){return fetch(BASE+id,{cache:'no-store'}).then(function(r){if(r.status===404||r.status===403)return null;if(!r.ok)throw Error(r.status);
@@ -95,9 +124,10 @@ var OKID=/^[0-9a-f]{64}$/;
 
 /* ---- branchement ---- */
 var tour=0;
+function cache(){['jour','sem','hor','points','touche'].forEach(function(i){$(i).hidden=true});clearTimeout(minuteur);minuteur=0}
 function lier(msg){var n=++tour,A='23456789ABCDEFGHJKMNPQRSTUVWXYZ',o=new Uint8Array(64),c='',i,fin=Date.now()+15*6e4;
  crypto.getRandomValues(o);for(i=0;c.length<8&&i<64;i++)if(o[i]<248)c+=A[o[i]%31];
- document.body.className='';$('jour').hidden=true;$('touche').hidden=true;$('lier').hidden=false;$('code').textContent=c.slice(0,4)+' '+c.slice(4);$('etat').textContent=msg||'En attente de ton iPhone…';
+ document.body.className='';cache();$('lier').hidden=false;$('code').textContent=c.slice(0,4)+' '+c.slice(4);$('etat').textContent=msg||'En attente de ton iPhone…';
  crypto.subtle.digest('SHA-256',new TextEncoder().encode('gr-echo:'+c)).then(function(b){
   var id=Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
   (function voir(){if(n!==tour)return;if(Date.now()>fin){lier();return}
@@ -105,7 +135,7 @@ function lier(msg){var n=++tour,A='23456789ABCDEFGHJKMNPQRSTUVWXYZ',o=new Uint8A
     setTimeout(voir,3000)},function(){$('etat').textContent='Pas de connexion, je réessaie…';setTimeout(voir,6000)})})()})}
 function charge(){var id=lit('gr-echo');if(!OKID.test(id||'')){lier();return}
  lire(id).then(function(d){if(!d){met('gr-echo',null);met('gr-echo-d',null);D=null;lier('Le lien a été coupé : tape ce nouveau code.');return}
-  D=d;vieux=false;met('gr-echo-d',JSON.stringify(d));dessine()},function(){vieux=true;if(D)dessine();else{$('jour').hidden=true;$('lier').hidden=false;$('code').textContent='';$('etat').textContent='Pas de connexion, je réessaie…'}})}
+  D=d;vieux=false;met('gr-echo-d',JSON.stringify(d));dessine()},function(){vieux=true;if(D)dessine();else{cache();$('lier').hidden=false;$('code').textContent='';$('etat').textContent='Pas de connexion, je réessaie…'}})}
 
 /* ---- dessin ---- */
 function piece(p){var b=document.createElement('div');b.className='pc';
@@ -117,12 +147,49 @@ function tenue(el,P,L,H){el.textContent='';el.style.width=L+'px';el.style.height
  function put(p,a,b,c,d){if(!p)return;var e=piece(p);e.style.left=a*100+'%';e.style.top=b*100+'%';e.style.width=c*100+'%';e.style.height=d*100+'%';el.appendChild(e)}
  put(V,0,0,.6,.8);if(h[1])put(h[1],V?.42:.02,0,.5,.46);put(de('JP')[0],.52,.2,.48,.8);
  if(h[0])put(h[0],V?.26:.02,V?(h[1]?.22:.12):.04,V?.52:.62,V?.5:.62);put(de('K')[0],.12,.6,.44,.4);put(de('A')[0],.74,0,.26,.28)}
+/* carte étroite : les pièces l'une sous l'autre */
+function colonne(el,P,L,H){el.textContent='';el.style.width=L+'px';el.style.height=H+'px';
+ function de(g){return P.filter(function(p){return g.indexOf(p.g)>=0})}
+ var V=de('V')[0],h=de('MS').concat(de('C'),de('H')),b=de('JP')[0],k=de('K')[0];
+ function put(p,a,b,c,d){if(!p)return;var e=piece(p);e.style.left=a*100+'%';e.style.top=b*100+'%';e.style.width=c*100+'%';e.style.height=d*100+'%';el.appendChild(e)}
+ if(V){put(V,0,0,.72,.42);put(h[0],.36,.1,.64,.32)}else if(h[1]){put(h[1],.3,0,.7,.32);put(h[0],0,.06,.76,.36)}else put(h[0],.06,0,.88,.42);
+ put(b,.1,.41,.8,.41);put(k,.15,.8,.7,.2)}
 function amb(j){return !j||j.hi==null?'libre':j.pl?'pluie':j.hi<9?'froid':j.hi<19?'frais':'chaud'}
 function mot(j,n){if(!n&&j.w)return 'C\'est sur toi !';if(j.pl)return 'Prends un parapluie';if(j.p.some(function(p){return p.g==='A'}))return 'N\'oublie pas le bonnet';if(j.lo!=null&&j.lo<=3)return 'Couvre-toi bien';if(j.hi!=null&&j.hi>=24)return 'Il va faire chaud';return 'Tout est déjà choisi'}
 function jour(n){var k=iso(plus(n)),r=null;(D&&Array.isArray(D.jours)?D.jours:[]).forEach(function(j){if(j&&j.dt===k)r=j});return r&&r.nom&&Array.isArray(r.p)?r:r?{hi:r.hi,lo:r.lo,pl:r.pl}:null}
 var quand=function(n){return n===0?'Aujourd\'hui':n===1?'Demain':JOURS[plus(n).getDay()]};
 function prochain(){for(var n=1;n<8;n++){var j=jour(n);if(j&&j.nom)return n}return -1}
-function dessine(){if(!D)return;$('lier').hidden=true;$('jour').hidden=false;
+/* ---- rotation : jour, demain, semaine, horloge ---- */
+var ecran='jour',ordre=[],minuteur=0,pause=0;
+function heureMin(){var d=new Date();return d.getHours()*60+d.getMinutes()}
+function plan(){var m=heureMin(),L=nuit()?['horloge']:m<540?['jour']:m>=1200?['demain','semaine','horloge','jour']:['jour','demain','semaine','horloge'];
+ return L.filter(function(e){return e==='demain'?prochain()>0:e==='semaine'?semaine().length>2:true})}
+function tous(){return ['jour','demain','semaine','horloge'].filter(function(e){return e==='demain'?prochain()>0:e==='semaine'?semaine().length>1:true})}
+function semaine(){var L=[],n,j;for(n=0;n<7;n++){j=jour(n);if(j&&j.nom)L.push(n)}return L}
+function duree(){return ecran===ordre[0]?40000:15000}
+function programme(ms){clearTimeout(minuteur);minuteur=setTimeout(suivant,ms)}
+function suivant(){if(!D)return;ordre=plan();var i=ordre.indexOf(ecran),e=ordre[(i+1)%ordre.length];pause=0;
+ if(e!==ecran||ecran==='jour'&&vue)va(e);programme(ordre.length>1?duree():30000)}
+function va(e){ecran=e;vue=e==='demain'?Math.max(0,prochain()):0;var z=$(e==='semaine'?'sem':e==='horloge'?'hor':'jour');dessine();z.classList.remove('ec');void z.offsetWidth;z.classList.add('ec')}
+/* un geste : on change d'écran, puis on laisse une minute avant de reprendre */
+function main_(e){pause=1;va(e);programme(60000)}
+function glisse(s){var L=tous(),i=L.indexOf(ecran);main_(L[(i+s+L.length)%L.length])}
+var dx=null,dy=0,bouge=0;
+document.addEventListener('pointerdown',function(e){dx=e.clientX;dy=e.clientY;bouge=0});
+document.addEventListener('pointerup',function(e){if(dx===null)return;var x=e.clientX-dx,y=e.clientY-dy;dx=null;if($('lier').hidden&&D&&Math.abs(x)>60&&Math.abs(x)>1.5*Math.abs(y)){bouge=1;glisse(x<0?1:-1);setTimeout(function(){bouge=0},350)}});
+document.addEventListener('pointercancel',function(){dx=null});
+document.addEventListener('click',function(e){if(bouge){bouge=0;e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('keydown',function(e){if(D&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))glisse(e.key==='ArrowRight'?1:-1)});
+function temps(j){return j&&j.hi!=null?(j.lo!=null?Math.round(j.lo)+'° / ':'')+Math.round(j.hi)+'°':''}
+function dSemaine(){var c=$('cases');c.textContent='';var L=semaine(),b=c.getBoundingClientRect(),w=Math.min(b.width/Math.max(1,L.length)-26,210),t=Math.max(70,Math.min(b.height*.6,w*2.4)),carre=innerHeight>innerWidth;
+ L.forEach(function(n){var j=jour(n),B=document.createElement('button'),s=document.createElement('small'),T=document.createElement('div'),z=document.createElement('div'),N=document.createElement('b'),i=document.createElement('i');
+  B.type='button';if(!n)B.className='auj';s.textContent=n?JOURS[plus(n).getDay()].slice(0,3)+'. '+plus(n).getDate():'Aujourd\'hui';T.className='t';carre?tenue(z,j.p,w,w):colonne(z,j.p,w,t);T.appendChild(z);N.textContent=j.nom;i.textContent=temps(j)+(j.pl?' ☂':'');
+  B.appendChild(s);B.appendChild(T);B.appendChild(N);B.appendChild(i);B.onclick=function(){pause=1;ecran=n?'demain':'jour';vue=n;dessine();programme(60000)};c.appendChild(B)})}
+function dHorloge(){var j=jour(0),d=new Date();$('hdate').textContent=JOURS[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()];$('hmeteo').textContent=j&&j.hi!=null?temps(j)+(j.pl?', pluie prévue':''):''}
+function points(){var L=tous(),p=$('points');p.hidden=L.length<2||!$('touche').hidden;p.textContent='';L.forEach(function(e){var s=document.createElement('span');if(e===ecran)s.className='ici';p.appendChild(s)})}
+function dessine(){if(!D)return;if(!minuteur){ordre=plan();ecran=ordre[0];vue=ecran==='demain'?prochain():0;programme(ordre.length>1?duree():30000)}
+ $('lier').hidden=true;$('jour').hidden=ecran!=='jour'&&ecran!=='demain';$('sem').hidden=ecran!=='semaine';$('hor').hidden=ecran!=='horloge';bouton();
+ if($('jour').hidden){document.body.className=amb(jour(0))+(nuit()?' nuit':'');bouton();if(ecran==='semaine')dSemaine();else dHorloge();horloge();return}
  var j=jour(vue),d=plus(vue),s=vue?0:prochain(),x=s>=0?jour(s):null,b=$('pose').getBoundingClientRect(),c=Math.min(b.width,b.height);
  document.body.className=amb(j)+(nuit()?' nuit':'');bouton();$('date').textContent=(vue?quand(vue)+', ':'')+(vue?JOURS[d.getDay()].toLowerCase():JOURS[d.getDay()])+' '+d.getDate()+' '+MOIS[d.getMonth()];
  var t=j&&j.nom?j.nom:'Rien de prévu';$('nom').textContent=t;$('nom').className=t.length>22?'long':'';
@@ -136,7 +203,7 @@ function dessine(){if(!D)return;$('lier').hidden=true;$('jour').hidden=false;
    un son totalement muet, relancé chaque minute (principe de keep-silk-open). Si une musique prend la main, on la laisse. */
 function nuit(){var d=new Date(),m=d.getHours()*60+d.getMinutes();return m>=1350||m<360}
 var son=null,garde=false,relance=0,verrou=null;
-function bouton(){$('touche').hidden=garde||lit('gr-echo-garde')==='non'||$('jour').hidden;$('garde').hidden=$('jour').hidden||!garde&&lit('gr-echo-garde')!=='non';$('garde').textContent=garde?'Ne plus garder à l\'écran':'Garder à l\'écran'}
+function bouton(){$('touche').hidden=garde||lit('gr-echo-garde')==='non'||!$('lier').hidden;$('garde').hidden=$('jour').hidden||!garde&&lit('gr-echo-garde')!=='non';$('garde').textContent=garde?'Ne plus garder à l\'écran':'Garder à l\'écran';if(D&&$('lier').hidden)points()}
 function verrouille(){try{if(navigator.wakeLock&&garde)navigator.wakeLock.request('screen').then(function(v){verrou=v},function(){})}catch(e){}}
 function perdu(){if(!garde||!son||son.ended)return;/* pause demandée par l'Echo : musique, minuteur, réponse d'Alexa */garde=false;clearInterval(relance);$('veille').pause();bouton()}
 function joue(){if(son){son.onpause=null;son.pause();son.removeAttribute('src');son.load()}son=new Audio('media/silence.mp3');son.loop=true;var s=son;return s.play().then(function(){if(s===son)s.onpause=perdu})}
@@ -149,9 +216,11 @@ function lacher(){garde=false;met('gr-echo-garde','non');clearInterval(relance);
 $('touche').onclick=garder;$('garde').onclick=function(){garde?lacher():garder()};
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')verrouille()});
 
-$('suite').onclick=function(){vue=vue?0:Math.max(0,prochain());clearTimeout(retour);if(vue)retour=setTimeout(function(){vue=0;dessine()},60000);dessine()};
+$('suite').onclick=function(){main_(vue?'jour':'demain')};
 var dernier=iso(new Date());
-function horloge(){var d=new Date();$('heure').textContent=d.getHours()+':'+pad(d.getMinutes());if(D&&!$('jour').hidden)document.body.classList.toggle('nuit',nuit());if(iso(d)!==dernier){dernier=iso(d);vue=0;charge()}}
+function horloge(){var d=new Date();$('heure').textContent=$('grand').textContent=d.getHours()+':'+pad(d.getMinutes());if(D&&$('lier').hidden)document.body.classList.toggle('nuit',nuit());if(iso(d)!==dernier){dernier=iso(d);ecran='jour';vue=0;charge()}
+ /* changement de tranche horaire (nuit, matin) : on n'attend pas la fin du tour */
+ if(D&&$('lier').hidden&&!pause&&plan().indexOf(ecran)<0)suivant()}
 setInterval(horloge,5000);setInterval(function(){if(lit('gr-echo'))charge()},5*60000);
 addEventListener('online',function(){if(lit('gr-echo'))charge()});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&lit('gr-echo'))charge()});
