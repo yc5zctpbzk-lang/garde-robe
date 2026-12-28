@@ -19,6 +19,14 @@ body.froid{--f:#c9e1ff;--e:#0e2c55;--d:#36598c}
 body.frais{--f:#c8f0dc;--e:#0b3d28;--d:#2c6a4d}
 body.chaud{--f:#ffe08f;--e:#4a2c00;--d:#7a5210}
 body.libre{--f:#ffd6c7;--e:#55200d;--d:#8a4127}
+/* la nuit : fond sombre, pour ne pas éclairer la pièce */
+body.nuit{--f:#0b0c10!important;--e:#8f94a3!important;--d:#666b7a!important}
+body.nuit #toile,body.nuit #mini{opacity:.45}
+body.nuit #suite{background:rgba(255,255,255,.07)}
+body{transition:background-color .6s}
+#veille{position:absolute;width:2px;height:2px;opacity:.01;left:0;bottom:0;pointer-events:none}
+#garde{font-weight:600;text-decoration:underline;padding:8px 0;min-height:40px}
+#touche{position:absolute;left:28%;bottom:2.5vh;transform:translateX(-50%);background:var(--e);color:var(--f);font-weight:800;font-size:clamp(18px,4.2vh,34px);padding:1.6vh 24px;border-radius:99px;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}
 button:focus-visible{outline:4px solid var(--e);outline-offset:3px}
 main{position:absolute;top:0;right:0;bottom:0;left:0;padding:3vh 3.5vw;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4vw}
@@ -37,8 +45,9 @@ main{position:absolute;top:0;right:0;bottom:0;left:0;padding:3vh 3.5vw;display:g
 #mini{position:relative;flex:none}
 #suite small{display:block;font-weight:600;font-size:clamp(14px,3vh,24px);color:var(--d)}
 #suite b{display:block;font-weight:800;font-size:clamp(17px,3.8vh,32px);line-height:1.15}
-#pied{font-size:clamp(13px,2.5vh,18px);color:var(--d);margin-top:1.2vh;display:flex;justify-content:space-between;gap:12px}
+#pied,#alerte{font-size:clamp(13px,2.5vh,18px);color:var(--d)}#pied{margin-top:.6vh;display:flex;justify-content:space-between;align-items:center;gap:12px}#pied a{margin-left:auto}
 #pied a{color:inherit;padding:6px 0}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
 #lier{position:absolute;top:0;right:0;bottom:0;left:0;padding:4vh 6vw;display:flex;flex-direction:column;justify-content:center;gap:2.4vh}
 #lier h1{font-weight:800;font-size:clamp(26px,7vh,56px);letter-spacing:-.02em}
 #code{font-weight:800;font-size:clamp(44px,17vh,130px);line-height:1;letter-spacing:.06em;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -54,9 +63,12 @@ main{position:absolute;top:0;right:0;bottom:0;left:0;padding:3vh 3.5vw;display:g
   <div id="haut"><span id="date"></span><span id="heure"></span></div>
   <h1 id="nom"></h1><p id="mot"></p><p id="temps"></p>
   <button type="button" id="suite"><span id="mini"></span><span><small id="qd"></small><b id="sn"></b></span></button>
-  <p id="pied"><span id="alerte" role="status"></span><a href="./?complet">Appli complète</a></p>
+  <p id="alerte" role="status"></p>
+  <div id="pied"><button type="button" id="garde" hidden>Ne plus garder à l'écran</button><a href="./?complet">Appli complète</a></div>
  </section>
 </main>
+<button type="button" id="touche" hidden>Touche pour garder à l'écran</button>
+<video id="veille" muted loop playsinline preload="none" src="media/veille.mp4" aria-hidden="true" tabindex="-1"></video>
 <section id="lier" hidden>
  <h1>Branche cet écran</h1>
  <div id="code" aria-live="polite"></div>
@@ -85,7 +97,7 @@ var OKID=/^[0-9a-f]{64}$/;
 var tour=0;
 function lier(msg){var n=++tour,A='23456789ABCDEFGHJKMNPQRSTUVWXYZ',o=new Uint8Array(64),c='',i,fin=Date.now()+15*6e4;
  crypto.getRandomValues(o);for(i=0;c.length<8&&i<64;i++)if(o[i]<248)c+=A[o[i]%31];
- document.body.className='';$('jour').hidden=true;$('lier').hidden=false;$('code').textContent=c.slice(0,4)+' '+c.slice(4);$('etat').textContent=msg||'En attente de ton iPhone…';
+ document.body.className='';$('jour').hidden=true;$('touche').hidden=true;$('lier').hidden=false;$('code').textContent=c.slice(0,4)+' '+c.slice(4);$('etat').textContent=msg||'En attente de ton iPhone…';
  crypto.subtle.digest('SHA-256',new TextEncoder().encode('gr-echo:'+c)).then(function(b){
   var id=Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
   (function voir(){if(n!==tour)return;if(Date.now()>fin){lier();return}
@@ -112,16 +124,34 @@ var quand=function(n){return n===0?'Aujourd\'hui':n===1?'Demain':JOURS[plus(n).g
 function prochain(){for(var n=1;n<8;n++){var j=jour(n);if(j&&j.nom)return n}return -1}
 function dessine(){if(!D)return;$('lier').hidden=true;$('jour').hidden=false;
  var j=jour(vue),d=plus(vue),s=vue?0:prochain(),x=s>=0?jour(s):null,b=$('pose').getBoundingClientRect(),c=Math.min(b.width,b.height);
- document.body.className=amb(j);$('date').textContent=(vue?quand(vue)+', ':'')+(vue?JOURS[d.getDay()].toLowerCase():JOURS[d.getDay()])+' '+d.getDate()+' '+MOIS[d.getMonth()];
+ document.body.className=amb(j)+(nuit()?' nuit':'');bouton();$('date').textContent=(vue?quand(vue)+', ':'')+(vue?JOURS[d.getDay()].toLowerCase():JOURS[d.getDay()])+' '+d.getDate()+' '+MOIS[d.getMonth()];
  var t=j&&j.nom?j.nom:'Rien de prévu';$('nom').textContent=t;$('nom').className=t.length>22?'long':'';
  $('mot').textContent=j&&j.nom?mot(j,vue):'Choisis ta tenue dans l\'appli';
  $('temps').textContent=j&&j.hi!=null?(j.lo!=null?Math.round(j.lo)+'° le matin, ':'')+Math.round(j.hi)+'° au plus haut':'';
  tenue($('toile'),j&&j.nom?j.p:[],c,c);
  $('suite').hidden=!vue&&!x;if(vue||x){var m=Math.max(44,Math.min(innerHeight*.13,96));$('qd').textContent=vue?'Retour':quand(s);$('sn').textContent=x&&x.nom?x.nom:vue?'Voir aujourd\'hui':'';if(x&&x.nom)tenue($('mini'),x.p,m,m);else{$('mini').textContent='';$('mini').style.width=0}}
  $('alerte').textContent=vieux?'Hors connexion : dernière version connue':'';horloge()}
+/* ---- garder à l'écran ----
+   L'Echo Show ferme Silk après quelques minutes sans activité, sauf si un média joue. Après un toucher, on joue donc
+   un son totalement muet, relancé chaque minute (principe de keep-silk-open). Si une musique prend la main, on la laisse. */
+function nuit(){var d=new Date(),m=d.getHours()*60+d.getMinutes();return m>=1350||m<360}
+var son=null,garde=false,relance=0,verrou=null;
+function bouton(){$('touche').hidden=garde||lit('gr-echo-garde')==='non'||$('jour').hidden;$('garde').hidden=$('jour').hidden||!garde&&lit('gr-echo-garde')!=='non';$('garde').textContent=garde?'Ne plus garder à l\'écran':'Garder à l\'écran'}
+function verrouille(){try{if(navigator.wakeLock&&garde)navigator.wakeLock.request('screen').then(function(v){verrou=v},function(){})}catch(e){}}
+function perdu(){if(!garde||!son||son.ended)return;/* pause demandée par l'Echo : musique, minuteur, réponse d'Alexa */garde=false;clearInterval(relance);$('veille').pause();bouton()}
+function joue(){if(son){son.onpause=null;son.pause();son.removeAttribute('src');son.load()}son=new Audio('media/silence.mp3');son.loop=true;var s=son;return s.play().then(function(){if(s===son)s.onpause=perdu})}
+function garder(){met('gr-echo-garde','oui');garde=true;bouton();
+ try{var e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(f&&!document.fullscreenElement){var q=f.call(e);if(q&&q.catch)q.catch(function(){})}}catch(x){}
+ var v=$('veille').play();if(v&&v.catch)v.catch(function(){});verrouille();clearInterval(relance);
+ joue().then(function(){relance=setInterval(function(){if(garde)joue().catch(perdu)},60000)},function(){garde=false;bouton()})}
+function lacher(){garde=false;met('gr-echo-garde','non');clearInterval(relance);if(son){son.onpause=null;son.pause()}$('veille').pause();if(verrou){try{verrou.release()}catch(e){}verrou=null}
+ if(document.fullscreenElement)document.exitFullscreen().catch(function(){});bouton()}
+$('touche').onclick=garder;$('garde').onclick=function(){garde?lacher():garder()};
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')verrouille()});
+
 $('suite').onclick=function(){vue=vue?0:Math.max(0,prochain());clearTimeout(retour);if(vue)retour=setTimeout(function(){vue=0;dessine()},60000);dessine()};
 var dernier=iso(new Date());
-function horloge(){var d=new Date();$('heure').textContent=d.getHours()+':'+pad(d.getMinutes());if(iso(d)!==dernier){dernier=iso(d);vue=0;charge()}}
+function horloge(){var d=new Date();$('heure').textContent=d.getHours()+':'+pad(d.getMinutes());if(D&&!$('jour').hidden)document.body.classList.toggle('nuit',nuit());if(iso(d)!==dernier){dernier=iso(d);vue=0;charge()}}
 setInterval(horloge,5000);setInterval(function(){if(lit('gr-echo'))charge()},5*60000);
 addEventListener('online',function(){if(lit('gr-echo'))charge()});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&lit('gr-echo'))charge()});
