@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ma garde-robe</title>
+<script>/* Echo Show (navigateur Silk) : écran « tenue du jour » */if(/\bSilk\//.test(navigator.userAgent)&&!/complet/.test(location.search))location.replace("echo.html")</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="claude:search" content="Un lookbook personnel de garde-robe masculine : chaque vêtement numéroté avec sa photo, une quarantaine de tenues composées à partir de ces pièces, des annonces de revente prêtes à copier et une courte liste d'achats. On filtre les tenues par occasion, on tire une tenue au hasard et on touche une pièce pour voir les tenues qui l'utilisent. Aussi appelé catalogue de vêtements, dressing virtuel ou planche de tenues.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -555,7 +556,7 @@ async function startSync(){if(!FB){setS('local');return}if(FS||LOADING)return;LO
  LOADING=false;FA.getRedirectResult(AU).catch(authErr);
  FA.onAuthStateChanged(AU,u=>{if(LIS){LIS();LIS=null}clearTimeout(qT);clearTimeout(rT);USER=u;SEEN=null;BASE=null;setTimeout(pageAuth,0);if(!u){setS('local',SMSG);return}
   try{const x=JSON.parse(localStorage.getItem('gr-base')||'null');if(x&&x.uid===u.uid)BASE=x.d}catch(e){}
-  setS('wait');syncNow()})}
+  setS('wait');syncNow();setTimeout(()=>{if(USER===u)ecMenage(u.uid)},5e3)})}
 function authErr(e){const c=(e&&e.code)||'';if(/popup-closed|cancelled-popup|user-cancelled/.test(c))return;
  setS(SYNC,/unauthorized-domain/.test(c)?"Ce site n'est pas encore autorisé dans Firebase (Authentication › Paramètres › Domaines autorisés).":/operation-not-allowed|configuration-not-found/.test(c)?"La connexion Google n'est pas encore activée dans Firebase (Authentication › Mode de connexion).":/popup-blocked|operation-not-supported/.test(c)?'La fenêtre Google est bloquée : autorise les fenêtres surgissantes pour ce site, puis réessaie.':/network/.test(c)?'Pas de connexion internet : réessaie plus tard.':'La connexion a échoué ('+(c||'erreur inconnue')+').')}
 /* ---- Connexion par code : l'appli du Dock a sa propre session et la fenêtre Google y marche mal.
@@ -566,7 +567,7 @@ const cHead='<span class="id" style="font-weight:800;color:var(--mute)">Appli du
 const pageTop=()=>zoom.hidden?'':ST[ST.length-1]||'';
 let dockVu=false;
 /* appli du Dock pas connectée : l'écran de connexion s'ouvre tout seul, une fois par ouverture */
-function pageAuth(){const p=pageTop();if(INAPP&&!TACTILE&&!USER&&!dockVu&&zoom.hidden){dockVu=true;nav('dock');return}if(p==='reglages'||p==='dock'||p==='widget')route(p)}
+function pageAuth(){const p=pageTop();if(INAPP&&!TACTILE&&!USER&&!dockVu&&zoom.hidden){dockVu=true;nav('dock');return}if(p==='reglages'||p==='dock'||p==='widget'||p==='echo')route(p)}
 function dockPage(){if(!FA){show(`${cHead}<h3>Chargement…</h3>`);return}if(INAPP&&!USER){codeIn(true);return}
  show(INAPP?`${cHead}<h3>Cette appli est connectée</h3><p class="note">Tu n'as rien à faire.</p>`:USER?`${cHead}<h3>Connecter l'appli du Dock</h3><p class="note">Touche le bouton et choisis ton compte Google. Tu auras un code à copier, puis à coller dans l'appli du Dock.</p><button type="button" class="zf" data-sy="cout">Créer le code</button>`:`${cHead}<h3>Connecte-toi d'abord ici</h3><p class="note">Ce navigateur n'est pas connecté. Connecte-toi, la suite s'affichera toute seule.</p><button type="button" class="zf" data-sy="in">Se connecter avec Google</button>`)}
 async function codeOut(){const p=new FA.GoogleAuthProvider();p.setCustomParameters({login_hint:USER.email||''});let c;
@@ -592,7 +593,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sy]');if(!b)return;
  if(b.dataset.sy==='set')nav('reglages');else if(b.dataset.sy==='in')login();else if(b.dataset.sy==='cin')codeIn();else if(b.dataset.sy==='cout')codeOut();else if(b.dataset.sy==='out')FA.signOut(AU);else syncNow()});
 const LIVE='https://claude.ai/artifact/1kXXAqNuNPsy4wfZRwSbdE';
-let SYT={};const VER='25/12/2026';
+let SYT={};const VER='28/12/2026';
 function syncUI(){const T={local:FB?'Tes données sont enregistrées sur cet appareil seulement.':'Tes données sont enregistrées sur cet appareil (la synchro entre appareils arrive bientôt).',wait:'Synchronisation…',ok:'☁ Synchronisé sur tous tes appareils',err:'Hors connexion : tes changements seront envoyés plus tard.',
   den:"Accès refusé par les règles Firestore : tes changements restent sur cet appareil. Ton uid : "+(USER?USER.uid:'')};
  ['sync','sync2'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.dataset.s=SYNC;el.textContent=(T[SYNC]||'')+(SMSG?' '+SMSG:'');
@@ -695,8 +696,8 @@ const th=n=>!by[n]?'':`<span class="zth">${hp(n)?`<img${aut(n)?' class="au"':''}
 function show(html){if(zoom.hidden)last=document.activeElement;zc.innerHTML=html;zoom.hidden=false;document.body.style.overflow='hidden';zoom.querySelector('.zbox').scrollTop=0;crumbs();document.getElementById('zx').focus({preventScroll:true})}
 function hide(){zoom.hidden=true;document.body.style.overflow='';if(last&&last.focus)last.focus({preventScroll:true})}
 let ST=[],ext=false,closing=false;
-const lab=id=>id==='completer'?'Compléter':id==='ajouter'?'Ajouter':id==='magasin'?'En magasin':id==='reglages'?'Réglages':id==='widget'?'Widget':id==='dock'?'Appli du Dock':id[0]==='t'?'T'+id.slice(1):'n°'+id.slice(1);const RX=/^([tp]\d+|completer|ajouter|magasin|reglages|widget|dock)$/;
-function route(id){if(id==='reglages'){_set();return true}if(id==='widget'){wgOpen();return true}if(id==='dock'){dockPage();return true}if(id==='completer'){_comp();return true}if(id==='ajouter'||id==='magasin'){if(!X)X=newX(id==='magasin'?'shop':'add');_piece();return true}const n=+id.slice(1);if(id[0]==='t'&&byT[n]){_look(n);return true}if(id[0]==='p'&&by[n]){_item(n);return true}return false}
+const lab=id=>id==='completer'?'Compléter':id==='ajouter'?'Ajouter':id==='magasin'?'En magasin':id==='reglages'?'Réglages':id==='widget'?'Widget':id==='dock'?'Appli du Dock':id==='echo'?'Echo Show':id[0]==='t'?'T'+id.slice(1):'n°'+id.slice(1);const RX=/^([tp]\d+|completer|ajouter|magasin|reglages|widget|dock|echo)$/;
+function route(id){if(id==='reglages'){_set();return true}if(id==='widget'){wgOpen();return true}if(id==='dock'){dockPage();return true}if(id==='echo'){ecOpen();return true}if(id==='completer'){_comp();return true}if(id==='ajouter'||id==='magasin'){if(!X)X=newX(id==='magasin'?'shop':'add');_piece();return true}const n=+id.slice(1);if(id[0]==='t'&&byT[n]){_look(n);return true}if(id[0]==='p'&&by[n]){_item(n);return true}return false}
 function nav(id){if(ST[ST.length-1]===id){route(id);return}ST.push(id);try{location.hash=id}catch(e){}route(id)}
 function openItem(n){nav('p'+n)}function openLook(k){nav('t'+k)}
 function close(){const n=ST.length-(ext?1:0);ST=[];hide();if(ext){ext=false;try{location.replace('#')}catch(e){}}else if(n>0){closing=true;history.go(-n)}}
@@ -856,6 +857,18 @@ async function wgOn(){const uid=USER.uid;if(!WG||WGU!==uid){const x=await FS.get
  WGL='';await wgPush(uid)}
 async function wgOff(){const uid=USER.uid,t=WG;await FS.deleteDoc(FS.doc(DB,'widget',t));await FS.deleteDoc(FS.doc(DB,'users',uid,'gr','widget'));WG=null;WGL=''}
 const wgHead='<span class="id" style="font-weight:800;color:var(--mute)">Widget iPhone</span>';
+/* ---- Echo Show (echo.html) : l'écran affiche un code, on dépose ici le lien du widget à l'adresse tirée de ce code, puis on l'efface. */
+const ecId=async c=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gr-echo:'+c)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function ecMenage(uid){let x=null;try{x=JSON.parse(localStorage.getItem('gr-echo-tmp')||'null')}catch(e){}if(!x||x.uid!==uid||Date.now()-x.t<6e4)return;try{await FS.deleteDoc(FS.doc(DB,'widget',x.id));localStorage.removeItem('gr-echo-tmp')}catch(e){}}
+function ecOpen(){const hd='<span class="id" style="font-weight:800;color:var(--mute)">Echo Show</span>';
+ if(!USER){show(`${hd}<h3>Connecte-toi d'abord ici</h3><p class="note">L'Echo Show lira ton planning en ligne. La suite s'affichera toute seule.</p><button type="button" class="zf" data-sy="in">Se connecter avec Google</button>`);return}
+ show(`${hd}<h3>Tape le code affiché sur l'Echo</h3><p class="note">Sur l'Echo Show, ouvre l'appli dans Silk : un code de 8 caractères s'affiche.</p><form class="ef" id="ecf"><label>Code<input name="c" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" style="font-size:24px;font-weight:800;letter-spacing:.1em;text-transform:uppercase"></label><p class="wxw" id="ece" role="alert" hidden></p><button type="submit" class="zf">Brancher l'Echo</button></form><p class="note">Il verra seulement tes tenues à venir et la météo. Pour le débrancher : page « Widget iPhone », « Couper le widget » (cela coupe les deux).</p>`);
+ const f=document.getElementById('ecf'),er=t=>{const x=document.getElementById('ece');if(x){x.textContent=t;x.hidden=false}};f.onsubmit=async e=>{e.preventDefault();const c=f.c.value.toUpperCase().replace(/[^A-Z0-9]/g,''),b=f.querySelector('button');
+  if(!/^[2-9A-HJKMNP-Z]{8}$/.test(c)){er('Vérifie le code : 8 caractères, sans 0, 1, I, L ni O.');return}
+  const uid=USER.uid;b.disabled=true;b.textContent='Branchement…';
+  try{await wgOn();const id=await ecId(c);ls('gr-echo-tmp',{uid,id,t:Date.now()});await FS.setDoc(FS.doc(DB,'widget',id),{uid,d:JSON.stringify({lien:WG})});setTimeout(()=>{if(USER&&USER.uid===uid)ecMenage(uid)},65e3);
+   show(`${hd}<h3>C'est envoyé</h3><p class="note">Ta tenue du jour s'affiche sur l'Echo dans quelques secondes. S'il montre encore un code, recommence avec le code affiché.</p>`)}
+  catch(x){b.disabled=false;b.textContent="Brancher l'Echo";er(/permission/.test((x&&x.code)||'')?"Refusé par les règles Firebase du widget.":'Vérifie ta connexion, puis réessaie.')}}}
 async function wgOpen(){if(!USER){show(`${wgHead}<h3>Connecte-toi d'abord</h3><p class="note">Le widget lit ton planning en ligne. La suite s'affichera toute seule.</p><button type="button" class="zf" data-sy="in">Se connecter avec Google</button>`);return}
  show(`${wgHead}<h3>Préparation…</h3>`);
  try{await wgOn();const code=(await (await fetch('widget.js',{cache:'no-store'})).text()).replace('__LIEN__',wgLien()).replace('__SITE__',new URL('./',location.href.split('#')[0]).href);
@@ -909,7 +922,7 @@ essai('semaine',()=>{renderWeek();});
 function reapply0(){I.length=0;I0.forEach(x=>I.push(x.slice()));T.length=0;T0.forEach(x=>T.push([x[0],x[1],x[2],x[3].slice(),x[4],x[5]]));
  applyAdd();applyEd();applyLk();Object.keys(by).forEach(k=>delete by[k]);I.forEach(i=>by[i[0]]=i);rebuild();refresh();initDay();renderWeek()}
 function reapply(){reapply0();if(WP&&WP.ask==null){const y=wpR.scrollTop;wpDraw();wpR.scrollTop=y}
- if(!zoom.hidden&&ST.length&&!/^(widget|dock|reglages)$/.test(ST[ST.length-1])&&!document.querySelector('#zc form')){if(!route(ST[ST.length-1]))close()}}
+ if(!zoom.hidden&&ST.length&&!/^(widget|dock|echo|reglages)$/.test(ST[ST.length-1])&&!document.querySelector('#zc form')){if(!route(ST[ST.length-1]))close()}}
 /* ---- Compléter une tenue ---- */
 let CP=[],CG='';
 const skipP=i=>/Sport|Maison|trier|Doublon|deux/i.test(i[7]||'');
@@ -942,7 +955,7 @@ function _set(garde){const z=zoom.querySelector('.zbox'),y=garde?z.scrollTop:0,t
  const act=document.activeElement&&zc.contains(document.activeElement)&&document.activeElement.dataset.rk;
  const html=`<h3>Réglages</h3><div class="set">
  <div><h4>Compte et synchronisation</h4><div class="sg">${I0_(USER?esc(USER.email||'Connecté'):'Pas connecté',esc((SYT[SYNC]||'')+(SMSG?' '+SMSG:'')))}${!FA?'':USER?`${SYNC==='den'||SYNC==='err'?L('data-sy="re"','Réessayer','','go'):''}${L('data-sy="out"','Se déconnecter','','red')}`:`${INAPP&&!TACTILE?L('data-sy="cin"','Coller le code','','go'):''}${L('data-sy="in"','Se connecter avec Google','','go')}`}</div></div>
- <div><h4>Sur tes appareils</h4><div class="sg">${L('data-go2="widget"','Widget iPhone','Ta tenue du jour sur l\'écran d\'accueil, avec Scriptable')}${TACTILE?'':L('data-go2="dock"','Appli du Dock',INAPP?(USER?'Connectée':'Pas encore connectée'):'La connecter avec un code, une seule fois')}</div></div>
+ <div><h4>Sur tes appareils</h4><div class="sg">${L('data-go2="widget"','Widget iPhone','Ta tenue du jour sur l\'écran d\'accueil, avec Scriptable')}${L('data-go2="echo"','Echo Show','Ta tenue du jour en grand, sans compte Google dessus')}${TACTILE?'':L('data-go2="dock"','Appli du Dock',INAPP?(USER?'Connectée':'Pas encore connectée'):'La connecter avec un code, une seule fois')}</div></div>
  <div><h4>Affichage</h4><div class="sg"><div class="sl w"><span>Apparence</span><div class="seg" role="group" aria-label="Apparence">${[['','Auto'],['light','Clair'],['dark','Sombre']].map(([v,t])=>`<button type="button" data-th="${v}" data-rk="th${v}" aria-pressed="${v===th0}">${t}</button>`).join('')}</div></div></div></div>
  <div><h4>Mes modifications</h4><div class="sg">${I0_(nm?nm+' modification'+(nm>1?'s':''):'Aucune modification','Pièces et tenues que tu as ajoutées ou changées')}${nm?L('data-ed="cp"','Copier mes modifications','Une copie de secours, à coller où tu veux')+(Object.keys(ED).length+Object.keys(LK).length?L('data-ed="rs"','Tout remettre comme à l\'origine','','red'):''):''}</div></div>
  <div><h4>L'appli</h4><div class="sg">${I0_('Version du '+VER)}${(()=>{try{const x=JSON.parse(localStorage.getItem('gr-err')||'null');return x?I0_('Dernier problème noté',esc(fmtD(x.d.slice(0,10))+' : '+x.m)):''}catch(e){return ''}})()}${L('data-maj','Mettre l\'appli à jour','Si une nouveauté n\'apparaît pas')}</div></div></div>`;

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tenue du jour</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2b2558">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+/* Écran fixe vu de loin (Echo Show) : la tenue à gauche, l'essentiel à droite. */
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{--f:#d8d3ff;--e:#2a2060;--d:#5a4fa0;background:var(--f);color:var(--e);font-family:Archivo,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+body.froid{--f:#c9e1ff;--e:#0e2c55;--d:#36598c}
+body.frais{--f:#c8f0dc;--e:#0b3d28;--d:#2c6a4d}
+body.chaud{--f:#ffe08f;--e:#4a2c00;--d:#7a5210}
+body.libre{--f:#ffd6c7;--e:#55200d;--d:#8a4127}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}
+button:focus-visible{outline:4px solid var(--e);outline-offset:3px}
+main{position:absolute;top:0;right:0;bottom:0;left:0;padding:3vh 3.5vw;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4vw}
+#pose{position:relative;min-width:0;min-height:0}
+#toile{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.pc{position:absolute;display:flex;align-items:center;justify-content:center}
+.pc img,.pc svg{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+#infos{display:flex;flex-direction:column;min-width:0;min-height:0}
+#haut{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600;color:var(--d);font-size:clamp(17px,4vh,34px)}
+#heure{font-variant-numeric:tabular-nums}
+#nom{font-weight:800;font-size:clamp(30px,10vh,86px);line-height:1.03;letter-spacing:-.02em;margin:auto 0 0;text-wrap:balance;overflow-wrap:anywhere}
+#nom.long{font-size:clamp(26px,8vh,68px)}
+#mot{font-weight:600;font-size:clamp(18px,4.4vh,36px);color:var(--d);margin-top:1.6vh}
+#temps{font-weight:800;font-size:clamp(20px,5vh,42px);margin:2.4vh 0 auto}
+#suite{display:flex;align-items:center;gap:16px;width:100%;margin-top:2vh;padding:1.4vh 18px;border-radius:22px;background:rgba(255,255,255,.55);min-height:64px}
+#mini{position:relative;flex:none}
+#suite small{display:block;font-weight:600;font-size:clamp(14px,3vh,24px);color:var(--d)}
+#suite b{display:block;font-weight:800;font-size:clamp(17px,3.8vh,32px);line-height:1.15}
+#pied{font-size:clamp(13px,2.5vh,18px);color:var(--d);margin-top:1.2vh;display:flex;justify-content:space-between;gap:12px}
+#pied a{color:inherit;padding:6px 0}
+#lier{position:absolute;top:0;right:0;bottom:0;left:0;padding:4vh 6vw;display:flex;flex-direction:column;justify-content:center;gap:2.4vh}
+#lier h1{font-weight:800;font-size:clamp(26px,7vh,56px);letter-spacing:-.02em}
+#code{font-weight:800;font-size:clamp(44px,17vh,130px);line-height:1;letter-spacing:.06em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#lier p{font-size:clamp(17px,4.1vh,32px);line-height:1.4;max-width:34em}
+#etat{color:var(--d);font-weight:600}
+@media(orientation:portrait){main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);gap:2vh}#nom{font-size:clamp(28px,8vw,60px)}#code{font-size:12vw}}
+</style>
+</head>
+<body>
+<main id="jour" hidden>
+ <div id="pose"><div id="toile"></div></div>
+ <section id="infos">
+  <div id="haut"><span id="date"></span><span id="heure"></span></div>
+  <h1 id="nom"></h1><p id="mot"></p><p id="temps"></p>
+  <button type="button" id="suite"><span id="mini"></span><span><small id="qd"></small><b id="sn"></b></span></button>
+  <p id="pied"><span id="alerte" role="status"></span><a href="./?complet">Appli complète</a></p>
+ </section>
+</main>
+<section id="lier" hidden>
+ <h1>Branche cet écran</h1>
+ <div id="code" aria-live="polite"></div>
+ <p>Sur ton iPhone, ouvre l'appli : <b>⚙ Réglages</b>, puis <b>Echo Show</b>, et tape ce code.</p>
+ <p id="etat" role="status">En attente de ton iPhone…</p>
+</section>
+<script>
+(function(){'use strict';
+/* Cet écran ne se connecte pas à Google. Il affiche un code ; l'iPhone, déjà connecté, dépose le lien de lecture
+   à une adresse tirée de ce code (widget/{sha256}), puis l'efface. L'écran ne peut que lire les tenues à venir. */
+var BASE='https://firestore.googleapis.com/v1/projects/style-b275d/databases/(default)/documents/widget/';
+var $=function(i){return document.getElementById(i)},mem={};
+function lit(k){try{var v=localStorage.getItem(k);return v===null?mem[k]||null:v}catch(e){return mem[k]||null}}
+function met(k,v){mem[k]=v;try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+var pad=function(n){return ('0'+n).slice(-2)},iso=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+var plus=function(n){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d};
+var JOURS=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'],MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+var D=null,vue=0,retour=0,vieux=false;
+
+/* ---- lecture ---- */
+function lire(id){return fetch(BASE+id,{cache:'no-store'}).then(function(r){if(r.status===404||r.status===403)return null;if(!r.ok)throw Error(r.status);
+ return r.json().then(function(j){return JSON.parse(j.fields.d.stringValue)})})}
+var OKID=/^[0-9a-f]{64}$/;
+
+/* ---- branchement ---- */
+var tour=0;
+function lier(msg){var n=++tour,A='23456789ABCDEFGHJKMNPQRSTUVWXYZ',o=new Uint8Array(64),c='',i,fin=Date.now()+15*6e4;
+ crypto.getRandomValues(o);for(i=0;c.length<8&&i<64;i++)if(o[i]<248)c+=A[o[i]%31];
+ document.body.className='';$('jour').hidden=true;$('lier').hidden=false;$('code').textContent=c.slice(0,4)+' '+c.slice(4);$('etat').textContent=msg||'En attente de ton iPhone…';
+ crypto.subtle.digest('SHA-256',new TextEncoder().encode('gr-echo:'+c)).then(function(b){
+  var id=Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
+  (function voir(){if(n!==tour)return;if(Date.now()>fin){lier();return}
+   lire(id).then(function(d){if(n!==tour)return;if(d&&OKID.test(d.lien||'')){tour++;met('gr-echo',d.lien);$('etat').textContent='C\'est branché !';charge();return}
+    setTimeout(voir,3000)},function(){$('etat').textContent='Pas de connexion, je réessaie…';setTimeout(voir,6000)})})()})}
+function charge(){var id=lit('gr-echo');if(!OKID.test(id||'')){lier();return}
+ lire(id).then(function(d){if(!d){met('gr-echo',null);met('gr-echo-d',null);D=null;lier('Le lien a été coupé : tape ce nouveau code.');return}
+  D=d;vieux=false;met('gr-echo-d',JSON.stringify(d));dessine()},function(){vieux=true;if(D)dessine();else{$('jour').hidden=true;$('lier').hidden=false;$('code').textContent='';$('etat').textContent='Pas de connexion, je réessaie…'}})}
+
+/* ---- dessin ---- */
+function piece(p){var b=document.createElement('div');b.className='pc';
+ function trait(){if(!p.v)return;var N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),q=document.createElementNS(N,'path');s.setAttribute('viewBox','0 0 60 60');q.setAttribute('d',p.v);q.setAttribute('fill',p.c||'#888');q.setAttribute('stroke','#fff');q.setAttribute('stroke-width','3');q.setAttribute('paint-order','stroke');s.appendChild(q);b.appendChild(s)}
+ if(p.i){var i=new Image();i.alt='';i.onerror=function(){i.remove();trait()};i.src='img/autocollants/'+(+p.n)+'.png?v='+(+p.i);b.appendChild(i)}else trait();return b}
+function tenue(el,P,L,H){el.textContent='';el.style.width=L+'px';el.style.height=H+'px';
+ function de(g){return P.filter(function(p){return g.indexOf(p.g)>=0})}
+ var V=de('V')[0],h=de('MS').concat(de('C'),de('H'));
+ function put(p,a,b,c,d){if(!p)return;var e=piece(p);e.style.left=a*100+'%';e.style.top=b*100+'%';e.style.width=c*100+'%';e.style.height=d*100+'%';el.appendChild(e)}
+ put(V,0,0,.6,.8);if(h[1])put(h[1],V?.42:.02,0,.5,.46);put(de('JP')[0],.52,.2,.48,.8);
+ if(h[0])put(h[0],V?.26:.02,V?(h[1]?.22:.12):.04,V?.52:.62,V?.5:.62);put(de('K')[0],.12,.6,.44,.4);put(de('A')[0],.74,0,.26,.28)}
+function amb(j){return !j||j.hi==null?'libre':j.pl?'pluie':j.hi<9?'froid':j.hi<19?'frais':'chaud'}
+function mot(j,n){if(!n&&j.w)return 'C\'est sur toi !';if(j.pl)return 'Prends un parapluie';if(j.p.some(function(p){return p.g==='A'}))return 'N\'oublie pas le bonnet';if(j.lo!=null&&j.lo<=3)return 'Couvre-toi bien';if(j.hi!=null&&j.hi>=24)return 'Il va faire chaud';return 'Tout est déjà choisi'}
+function jour(n){var k=iso(plus(n)),r=null;(D&&Array.isArray(D.jours)?D.jours:[]).forEach(function(j){if(j&&j.dt===k)r=j});return r&&r.nom&&Array.isArray(r.p)?r:r?{hi:r.hi,lo:r.lo,pl:r.pl}:null}
+var quand=function(n){return n===0?'Aujourd\'hui':n===1?'Demain':JOURS[plus(n).getDay()]};
+function prochain(){for(var n=1;n<8;n++){var j=jour(n);if(j&&j.nom)return n}return -1}
+function dessine(){if(!D)return;$('lier').hidden=true;$('jour').hidden=false;
+ var j=jour(vue),d=plus(vue),s=vue?0:prochain(),x=s>=0?jour(s):null,b=$('pose').getBoundingClientRect(),c=Math.min(b.width,b.height);
+ document.body.className=amb(j);$('date').textContent=(vue?quand(vue)+', ':'')+(vue?JOURS[d.getDay()].toLowerCase():JOURS[d.getDay()])+' '+d.getDate()+' '+MOIS[d.getMonth()];
+ var t=j&&j.nom?j.nom:'Rien de prévu';$('nom').textContent=t;$('nom').className=t.length>22?'long':'';
+ $('mot').textContent=j&&j.nom?mot(j,vue):'Choisis ta tenue dans l\'appli';
+ $('temps').textContent=j&&j.hi!=null?(j.lo!=null?Math.round(j.lo)+'° le matin, ':'')+Math.round(j.hi)+'° au plus haut':'';
+ tenue($('toile'),j&&j.nom?j.p:[],c,c);
+ $('suite').hidden=!vue&&!x;if(vue||x){var m=Math.max(44,Math.min(innerHeight*.13,96));$('qd').textContent=vue?'Retour':quand(s);$('sn').textContent=x&&x.nom?x.nom:vue?'Voir aujourd\'hui':'';if(x&&x.nom)tenue($('mini'),x.p,m,m);else{$('mini').textContent='';$('mini').style.width=0}}
+ $('alerte').textContent=vieux?'Hors connexion : dernière version connue':'';horloge()}
+$('suite').onclick=function(){vue=vue?0:Math.max(0,prochain());clearTimeout(retour);if(vue)retour=setTimeout(function(){vue=0;dessine()},60000);dessine()};
+var dernier=iso(new Date());
+function horloge(){var d=new Date();$('heure').textContent=d.getHours()+':'+pad(d.getMinutes());if(iso(d)!==dernier){dernier=iso(d);vue=0;charge()}}
+setInterval(horloge,5000);setInterval(function(){if(lit('gr-echo'))charge()},5*60000);
+addEventListener('online',function(){if(lit('gr-echo'))charge()});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&lit('gr-echo'))charge()});
+var rz=0;addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(dessine,150)});
+try{D=JSON.parse(lit('gr-echo-d')||'null')}catch(e){}
+if(D&&lit('gr-echo'))dessine();charge();
+})();
+</script>
+</body>
+</html>

@@ -29,6 +29,10 @@ match /widget/{id} {
 }
 ```
 
+## Echo Show
+
+`echo.html` : tenue du jour en grand pour le navigateur Silk (`index.html` y renvoie tout seul, sauf avec `?complet`). L'écran affiche un code ; l'appli connectée (Réglages › Echo Show) dépose le lien de lecture à `widget/{sha256(code)}`, puis l'efface. Même règle Firestore que le widget.
+
 ## Tests
 
 `python3 tests/robuste.py 40` ouvre l'appli avec des données abîmées au hasard et vérifie qu'elle démarre toujours. À lancer avant chaque mise en ligne.
