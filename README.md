@@ -33,6 +33,8 @@ match /widget/{id} {
 
 `echo.html` : tenue du jour en grand pour le navigateur Silk (`index.html` y renvoie tout seul, sauf avec `?complet`). L'écran affiche un code ; l'appli connectée (Réglages › Echo Show) dépose le lien de lecture à `widget/{sha256(code)}`, puis l'efface. Même règle Firestore que le widget.
 
+L'écran tourne : jour, demain, défilé, semaine, horloge (blagues dans `B`, `CRIS` et `DEF`). Police Lilita One, licence OFL dans `media/`.
+
 `media/` : son muet et vidéo vide, pour que l'Echo Show ne ferme pas Silk (bouton « garder à l'écran »).
 
 ## Tests

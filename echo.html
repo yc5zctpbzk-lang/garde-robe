@@ -14,13 +14,16 @@
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{--f:#d8d3ff;--e:#2a2060;--d:#5a4fa0;background:var(--f);color:var(--e);font-family:Archivo,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
-body.froid{--f:#c9e1ff;--e:#0e2c55;--d:#36598c}
-body.frais{--f:#c8f0dc;--e:#0b3d28;--d:#2c6a4d}
-body.chaud{--f:#ffe08f;--e:#4a2c00;--d:#7a5210}
-body.libre{--f:#ffd6c7;--e:#55200d;--d:#8a4127}
+@font-face{font-family:Lilita;src:url(media/lilita-one.woff2) format('woff2');font-display:swap}
+body{--f:#5b3df5;--e:#fff;--d:#ddd5ff;--i:#2a1a8c;background:var(--f);color:var(--e);font-family:Archivo,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+body.froid{--f:#0a5fe0;--e:#fff;--d:#d6e6ff;--i:#083a8a}
+body.frais{--f:#00784a;--e:#fff;--d:#cdf5e2;--i:#004a2d}
+body.chaud{--f:#ffc21a;--e:#3a2100;--d:#5f3b00;--i:#3a2100}
+body.libre{--f:#c2185b;--e:#fff;--d:#ffd9e7;--i:#7d0c38}
 /* la nuit : fond sombre, pour ne pas éclairer la pièce */
-body.nuit{--f:#0b0c10!important;--e:#8f94a3!important;--d:#666b7a!important}
+body.nuit{--f:#0b0c10!important;--e:#8f94a3!important;--d:#666b7a!important;--i:#8f94a3!important}
+body.nuit #soleil,body.nuit #ciel{display:none}
+body.nuit #mot{background:none!important;color:var(--d)!important;padding:0}
 body.nuit #toile,body.nuit #mini{opacity:.45}
 body.nuit #suite{background:rgba(255,255,255,.07)}
 body{transition:background-color .6s}
@@ -37,43 +40,78 @@ main{position:absolute;top:0;right:0;bottom:0;left:0;padding:3vh 3.5vw;display:g
 #infos{display:flex;flex-direction:column;min-width:0;min-height:0}
 #haut{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600;color:var(--d);font-size:clamp(17px,4vh,34px)}
 #heure{font-variant-numeric:tabular-nums}
-#nom{font-weight:800;font-size:clamp(30px,10vh,86px);line-height:1.03;letter-spacing:-.02em;margin:auto 0 0;text-wrap:balance;overflow-wrap:anywhere}
-#nom.long{font-size:clamp(26px,8vh,68px)}
-#mot{font-weight:600;font-size:clamp(18px,4.4vh,36px);color:var(--d);margin-top:1.6vh}
+#nom{font-family:Lilita,Archivo,sans-serif;font-weight:400;font-size:clamp(34px,12.5vh,108px);line-height:.98;cursor:pointer;margin:auto 0 0;text-wrap:balance;overflow-wrap:anywhere}
+#nom.long{font-size:clamp(30px,9.6vh,82px)}
+#mot{align-self:flex-start;font-weight:800;font-size:clamp(17px,4.1vh,34px);line-height:1.2;color:#2b2000;background:#ffe14d;padding:1.1vh 16px;border-radius:12px;transform:rotate(-2deg);margin-top:2.2vh;text-wrap:balance}
+body.chaud #mot{background:#fff}
 #temps{font-weight:800;font-size:clamp(20px,5vh,42px);margin:2.4vh 0 auto}
-#suite{display:flex;align-items:center;gap:16px;width:100%;margin-top:2vh;padding:1.4vh 18px;border-radius:22px;background:rgba(255,255,255,.55);min-height:64px}
+#suite{display:flex;align-items:center;gap:16px;width:100%;margin-top:2vh;padding:1.4vh 18px;border-radius:22px;background:#fff;color:var(--i);min-height:64px}
 #mini{position:relative;flex:none}
-#suite small{display:block;font-weight:600;font-size:clamp(14px,3vh,24px);color:var(--d)}
+#suite small{display:block;font-weight:600;font-size:clamp(14px,3vh,24px);color:var(--i)}
 #suite b{display:block;font-weight:800;font-size:clamp(17px,3.8vh,32px);line-height:1.15}
 #pied,#alerte{font-size:clamp(13px,2.5vh,18px);color:var(--d)}#pied{margin-top:.6vh;display:flex;justify-content:space-between;align-items:center;gap:12px}#pied a{margin-left:auto}
 #pied a{color:inherit;padding:6px 0}
+/* le décor : un soleil qui tourne, la pluie ou la neige */
+#soleil{position:absolute;top:50%;left:50%;width:320vh;height:320vh;margin:-160vh 0 0 -160vh;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.13) 0 12deg,transparent 12deg 24deg);animation:tourne 70s linear infinite;pointer-events:none}
+@keyframes tourne{to{transform:rotate(360deg)}}
+#ciel{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;pointer-events:none}
+#ciel i{position:absolute;top:-8vh;width:4px;height:5vh;border-radius:4px;background:rgba(255,255,255,.5);animation:tombe 1.1s linear infinite}
+#ciel.neige i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.8);animation-duration:9s!important}
+@keyframes tombe{to{transform:translate(-3vw,118vh)}}
+#toile .pc{cursor:pointer}
+#toile .pc>*{transform-origin:50% 8%;animation:balance 3.4s ease-in-out infinite alternate}
+#toile .pc:nth-child(2n)>*{animation-duration:2.7s;animation-direction:alternate-reverse}
+#toile .pc:nth-child(3n)>*{animation-duration:4.1s}
+@keyframes balance{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+body.nuit #toile .pc>*{animation:none}
+#bulle{position:absolute;z-index:6;max-width:40vw;background:#fff;color:#1b1b22;font-weight:800;font-size:clamp(18px,4.4vh,36px);line-height:1.15;padding:1.6vh 20px;border-radius:22px 22px 22px 4px;box-shadow:0 8px 26px rgba(0,0,0,.28);pointer-events:none}
+.cf{position:absolute;z-index:7;width:14px;height:20px;border-radius:3px;pointer-events:none}
+/* le défilé */
+#def{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;background:#17102e;color:#fff;padding:3vh 3.5vw}
+#fond{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden}
+#hor>p{text-shadow:0 0 14px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.7)}body.nuit #hor>p{text-shadow:none}
+#def:before{content:'';position:absolute;left:-5%;right:-5%;bottom:0;height:27vh;background:#d81b60;clip-path:polygon(9% 0,91% 0,100% 100%,0 100%)}
+.spot{position:absolute;top:-6vh;width:52vh;height:96vh;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.02));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0;animation:phare 5s ease-in-out infinite alternate}
+@keyframes phare{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+#def h2{position:relative;z-index:2}
+.mq{position:absolute;left:0;bottom:15vh;will-change:transform}
+.mq>div{position:relative;animation:marche .42s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes marche{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(4deg) translateY(-2.4vh)}}
+#pub{position:absolute;z-index:3;left:3.5vw;right:3.5vw;bottom:5vh;text-align:center;font-weight:800;font-size:clamp(18px,4.6vh,38px);line-height:1.15}
+#pub b{display:block;font-family:Lilita,Archivo,sans-serif;font-weight:400;font-size:1.25em}
+#vols{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden}
+#vols .pc{top:0;left:0;will-change:transform}
+#hor{transition:background-color .5s}
+main,#sem{z-index:1}#touche,#points{z-index:5}
 /* les écrans qui tournent */
 .ec{animation:entre .5s ease-out}
 @keyframes entre{from{opacity:0}to{opacity:1}}
 html{touch-action:pan-y}
 #sem,#hor{position:absolute;top:0;right:0;bottom:0;left:0;padding:3vh 3.5vw 7vh;display:flex;flex-direction:column}
-#sem h2{font-weight:800;font-size:clamp(24px,6.4vh,52px);letter-spacing:-.02em}
+#sem h2,#def h2{font-family:Lilita,Archivo,sans-serif;font-weight:400;font-size:clamp(28px,8vh,64px);line-height:1}
 #cases{flex:1;min-height:0;display:flex;gap:1.4vw;margin-top:2.4vh}
-#cases button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;background:rgba(255,255,255,.5);border-radius:20px;padding:1.6vh .7vw}
-#cases .auj{background:rgba(255,255,255,.9)}
-#cases small{font-weight:600;color:var(--d);font-size:clamp(13px,min(3vh,1.7vw),24px);white-space:nowrap}
+#cases button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;background:#fff;color:var(--i);border-radius:20px;padding:1.6vh .7vw}
+#cases button:nth-child(odd){transform:rotate(-1.6deg)}#cases button:nth-child(even){transform:rotate(1.4deg) translateY(1vh)}
+#cases .auj{background:#ffe14d;color:#2b2000}#cases .auj small,#cases .auj i{color:#2b2000}
+#cases small{font-weight:600;color:var(--i);font-size:clamp(13px,min(3vh,1.7vw),24px);white-space:nowrap}
 #cases .t{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:.6vh 0}
 #cases .t div{position:relative;flex:none}
 #cases .t .pc{position:absolute}
 #cases b{hyphens:auto;font-weight:800;font-size:clamp(13px,min(2.9vh,1.55vw),24px);line-height:1.15;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-height:2.3em}
-#cases i{font-style:normal;font-weight:600;color:var(--d);font-size:clamp(13px,min(2.8vh,1.5vw),22px);margin-top:.5vh;white-space:nowrap}
+#cases i{font-style:normal;font-weight:600;color:var(--i);font-size:clamp(13px,min(2.8vh,1.5vw),22px);margin-top:.5vh;white-space:nowrap}
 #hor{align-items:center;justify-content:center;text-align:center}
-#grand{font-weight:800;font-size:min(48vh,30vw);line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#grand{font-family:Lilita,Archivo,sans-serif;font-weight:400;font-size:min(56vh,34vw);line-height:.95}
+#hor>div:not(#vols),#hor>p{position:relative;pointer-events:none}
 #hor p{font-weight:600;font-size:clamp(20px,6vh,50px);margin-top:2vh}
 #hor #hmeteo{color:var(--d);font-size:clamp(17px,4.4vh,36px);margin-top:1vh}
 #points{position:absolute;left:0;right:0;bottom:1.6vh;display:flex;justify-content:center;gap:10px;pointer-events:none}
 #points span{width:9px;height:9px;border-radius:9px;background:var(--e);opacity:.22}
 #points .ici{opacity:.8;width:24px}
-body.nuit #cases button{background:rgba(255,255,255,.06)}
+body.nuit #cases button{background:rgba(255,255,255,.06);color:var(--e)}body.nuit #cases small,body.nuit #cases i{color:var(--d)}
 body.nuit #cases .t{opacity:.45}
 body.nuit #points{display:none}
 @media(orientation:portrait){#cases{flex-wrap:wrap}#cases button{flex-basis:30%}}
-@media(prefers-reduced-motion:reduce){body{transition:none}.ec{animation:none}}
+@media(prefers-reduced-motion:reduce){body{transition:none}.ec,#soleil,#toile .pc>*,.spot,.mq>div{animation:none!important}#ciel{display:none}}
 #lier{position:absolute;top:0;right:0;bottom:0;left:0;padding:4vh 6vw;display:flex;flex-direction:column;justify-content:center;gap:2.4vh}
 #lier h1{font-weight:800;font-size:clamp(26px,7vh,56px);letter-spacing:-.02em}
 #code{font-weight:800;font-size:clamp(44px,17vh,130px);line-height:1;letter-spacing:.06em;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -83,6 +121,7 @@ body.nuit #points{display:none}
 </style>
 </head>
 <body>
+<div id="fond" aria-hidden="true"><div id="soleil"></div><div id="ciel"></div></div>
 <main id="jour" hidden>
  <div id="pose"><div id="toile"></div></div>
  <section id="infos">
@@ -93,8 +132,10 @@ body.nuit #points{display:none}
   <div id="pied"><button type="button" id="garde" hidden>Ne plus garder à l'écran</button><a href="./?complet">Appli complète</a></div>
  </section>
 </main>
-<section id="sem" hidden><h2>Ta semaine</h2><div id="cases"></div></section>
-<section id="hor" hidden><div id="grand"></div><p id="hdate"></p><p id="hmeteo"></p></section>
+<section id="sem" hidden><h2>Ta semaine de star</h2><div id="cases"></div></section>
+<section id="def" hidden><i class="spot" style="left:8%"></i><i class="spot" style="right:8%;animation-delay:-2.5s"></i><h2>Le défilé</h2><div id="podium"></div><div id="pub"></div></section>
+<section id="hor" hidden><div id="vols" aria-hidden="true"></div><div id="grand"></div><p id="hdate"></p><p id="hmeteo"></p></section>
+<div id="bulle" role="status" hidden></div>
 <div id="points" aria-hidden="true" hidden></div>
 <button type="button" id="touche" hidden>Touche pour garder à l'écran</button>
 <video id="veille" muted loop playsinline preload="none" src="media/veille.mp4" aria-hidden="true" tabindex="-1"></video>
@@ -124,7 +165,7 @@ var OKID=/^[0-9a-f]{64}$/;
 
 /* ---- branchement ---- */
 var tour=0;
-function cache(){['jour','sem','hor','points','touche'].forEach(function(i){$(i).hidden=true});clearTimeout(minuteur);minuteur=0}
+function cache(){stoppe();$('fond').hidden=true;['jour','sem','hor','def','points','touche'].forEach(function(i){$(i).hidden=true});clearTimeout(minuteur);minuteur=0}
 function lier(msg){var n=++tour,A='23456789ABCDEFGHJKMNPQRSTUVWXYZ',o=new Uint8Array(64),c='',i,fin=Date.now()+15*6e4;
  crypto.getRandomValues(o);for(i=0;c.length<8&&i<64;i++)if(o[i]<248)c+=A[o[i]%31];
  document.body.className='';cache();$('lier').hidden=false;$('code').textContent=c.slice(0,4)+' '+c.slice(4);$('etat').textContent=msg||'En attente de ton iPhone…';
@@ -144,7 +185,7 @@ function piece(p){var b=document.createElement('div');b.className='pc';
 function tenue(el,P,L,H){el.textContent='';el.style.width=L+'px';el.style.height=H+'px';
  function de(g){return P.filter(function(p){return g.indexOf(p.g)>=0})}
  var V=de('V')[0],h=de('MS').concat(de('C'),de('H'));
- function put(p,a,b,c,d){if(!p)return;var e=piece(p);e.style.left=a*100+'%';e.style.top=b*100+'%';e.style.width=c*100+'%';e.style.height=d*100+'%';el.appendChild(e)}
+ function put(p,a,b,c,d){if(!p)return;var e=piece(p);e.dataset.g=p.g;e.style.left=a*100+'%';e.style.top=b*100+'%';e.style.width=c*100+'%';e.style.height=d*100+'%';el.appendChild(e)}
  put(V,0,0,.6,.8);if(h[1])put(h[1],V?.42:.02,0,.5,.46);put(de('JP')[0],.52,.2,.48,.8);
  if(h[0])put(h[0],V?.26:.02,V?(h[1]?.22:.12):.04,V?.52:.62,V?.5:.62);put(de('K')[0],.12,.6,.44,.4);put(de('A')[0],.74,0,.26,.28)}
 /* carte étroite : les pièces l'une sous l'autre */
@@ -155,22 +196,72 @@ function colonne(el,P,L,H){el.textContent='';el.style.width=L+'px';el.style.heig
  if(V){put(V,0,0,.72,.42);put(h[0],.36,.1,.64,.32)}else if(h[1]){put(h[1],.3,0,.7,.32);put(h[0],0,.06,.76,.36)}else put(h[0],.06,0,.88,.42);
  put(b,.1,.41,.8,.41);put(k,.15,.8,.7,.2)}
 function amb(j){return !j||j.hi==null?'libre':j.pl?'pluie':j.hi<9?'froid':j.hi<19?'frais':'chaud'}
-function mot(j,n){if(!n&&j.w)return 'C\'est sur toi !';if(j.pl)return 'Prends un parapluie';if(j.p.some(function(p){return p.g==='A'}))return 'N\'oublie pas le bonnet';if(j.lo!=null&&j.lo<=3)return 'Couvre-toi bien';if(j.hi!=null&&j.hi>=24)return 'Il va faire chaud';return 'Tout est déjà choisi'}
+/* ---- humour ---- */
+var B={
+ pluie:['Prends un parapluie, pas une excuse','La pluie, c\'est juste un défilé avec effets spéciaux','Singing in the rain, mais bien habillé','Même les flaques vont se retourner','Mouillé peut-être, mal habillé jamais'],
+ bonnet:['Bonnet obligatoire, bad hair day annulé','Le bonnet : ton coiffeur ne dit rien, mais il sait','Sors le bonnet, garde la classe'],
+ gla:['Il gèle. Ton style, lui, est brûlant','Couvre-toi bien, le style adore les couches','Moufles facultatives, allure obligatoire','Un pingouin t\'a déjà demandé où tu t\'habilles'],
+ chaud:['Il va faire chaud, et la météo n\'y est pour rien','Alerte canicule : c\'est toi','Lunettes de soleil conseillées pour ceux qui te croisent'],
+ porte:['C\'est sur toi ! Le miroir te remercie','Validé. La rue est prévenue','Tenue enfilée, monde conquis'],
+ lun:['Lundi. Courage, au moins tu es beau','Lundi fait la tête, toi tu fais de l\'effet'],
+ ven:['Vendredi : habillé pour travailler, prêt pour l\'apéro','Encore quelques heures et cette tenue sort boire un verre'],
+ we:['Week-end : le canapé aussi mérite du style','Aucune réunion. Que du style','Tenue idéale pour aller chercher le pain comme une star'],
+ tout:['Attention, risque de compliments','Le miroir a demandé un autographe','Même l\'ascenseur va te mater','George Clooney a appelé, il veut la même','Zéro effort visible. C\'est ça, le talent','Ton placard est fier de toi','Interdit de sortir incognito','Alexa n\'a pas d\'yeux, et elle le regrette','Tu n\'es pas en retard, tu soignes ton entrée','Le voisin va encore changer de pull'],
+ demain:['Demain, tu fais encore des jaloux','Déjà choisi : tu gagnes 10 minutes de sommeil','Dors tranquille, le style est prêt','Bande-annonce : demain, ça envoie']},
+ CRIS={V:['Je tiens chaud ET la vedette','Ferme-moi, je suis timide','Sans moi, tu claques des dents'],H:['Doucement, je sors du repassage !','C\'est moi la star','Hé ! Ça chatouille'],C:['Boutonne-moi bien, hein','Je suis plus chic que toi'],MS:['Câlin en maille ?','Hé ! Ça chatouille'],JP:['Bas les pattes !','Je fais des jambes de rêve','On ne tire pas sur l\'ourlet !'],K:['Aïe ! Mes lacets !','On va danser ?','10 000 pas ? Demande à l\'autre pied'],A:['Je couvre tes idées','Et la touche finale, c\'est moi']},
+ DEF=['Le public est en délire','Le premier rang a lâché son téléphone','Paris, Milan, ton couloir','Un critique pleure au troisième rang','Mesdames, messieurs, respirez','Quelle démarche ! Quel ourlet !','Les photographes n\'ont plus de batterie','Ce look est déjà en rupture de stock','Silence… puis tonnerre d\'applaudissements'];
+var pris={};
+function pioche(k,L){var p=pris[k];if(!p||!p.length){p=L.slice();for(var i=p.length-1;i>0;i--){var z=Math.floor(Math.random()*(i+1)),t=p[i];p[i]=p[z];p[z]=t}pris[k]=p}return p.pop()}
+function mot(j,n){if(!n&&j.w)return pioche('porte',B.porte);var L=['tout','tout'],d=plus(n).getDay();
+ if(j.pl)L.push('pluie','pluie','pluie');if(j.p.some(function(p){return p.g==='A'}))L.push('bonnet');if(j.lo!=null&&j.lo<=2)L.push('gla');if(j.hi!=null&&j.hi>=24)L.push('chaud','chaud');
+ if(n===1)L.push('demain','demain');if(d===1)L.push('lun');if(d===5)L.push('ven');if(d===0||d===6)L.push('we');
+ var k=L[Math.floor(Math.random()*L.length)];return pioche(k,B[k])}
+var motCle='',motTxt='';
+/* ---- mouvement ---- */
+var calme=function(){return nuit()||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)||!Element.prototype.animate};
+function chute(L,haut){if(calme())return;[].forEach.call(L,function(e,i){var t=getComputedStyle(e).transform;t=t==='none'?'':' '+t;e.animate([{transform:'translateY(-'+haut+'vh) rotate('+(i%2?25:-25)+'deg)'+t,easing:'cubic-bezier(.5,0,.9,.6)'},{transform:'translateY(0) scale(1.08,.9)'+t,offset:.5,easing:'ease-out'},{transform:'translateY(-7vh) rotate('+(i%2?-5:5)+'deg)'+t,offset:.7,easing:'ease-in'},{transform:'translateY(0) scale(1.03,.96)'+t,offset:.88},{transform:'none'+(t?' ':'')}].map(function(k,n,A){if(n===A.length-1)k.transform=t||'none';return k}),{duration:1000,delay:i*150,fill:'backwards'})})}
+function confetti(x,y,n){if(calme())return;var C=['#ffe14d','#ff3d81','#35d0ff','#7dff8a','#fff'];for(var i=0;i<n;i++){(function(){var e=document.createElement('i'),a=Math.random()*6.28,v=80+Math.random()*innerWidth*.3;e.className='cf';e.style.left=x+'px';e.style.top=y+'px';e.style.background=C[i%5];document.body.appendChild(e);
+ e.animate([{transform:'none',opacity:1},{transform:'translate('+Math.cos(a)*v+'px,'+(Math.sin(a)*v*.7-60)+'px) rotate(400deg)',opacity:1,offset:.45,easing:'ease-in'},{transform:'translate('+Math.cos(a)*v*1.2+'px,'+innerHeight+'px) rotate(900deg)',opacity:.6}],{duration:1500+Math.random()*900,easing:'ease-out'}).onfinish=function(){e.remove()}})()}}
+var bt=0;function bulle(e,g){g=g==='M'||g==='S'?'MS':g==='J'||g==='P'?'JP':g;var o=$('bulle'),b=e.getBoundingClientRect();if(!CRIS[g])return;o.textContent=pioche('cri'+g,CRIS[g]);o.hidden=false;o.style.left=Math.max(12,Math.min(b.left+b.width*.45,innerWidth-o.offsetWidth-12))+'px';o.style.top=Math.max(12,b.top+b.height*.12-o.offsetHeight*.5)+'px';
+ if(!calme()){o.animate([{transform:'scale(.3)'},{transform:'scale(1.12)',offset:.7},{transform:'scale(1)'}],{duration:260});e.animate([{transform:'none'},{transform:'translateY(-9vh) rotate(180deg) scale(1.15)',offset:.5},{transform:'translateY(0) rotate(360deg)'}],{duration:750,easing:'ease-in-out'})}
+ clearTimeout(bt);bt=setTimeout(function(){o.hidden=true},2600)}
+function decor(j){var c=$('ciel'),k=!j||nuit()?'':j.pl?(j.hi!=null&&j.hi<=1?'neige':'pluie'):'';if(c.dataset.k===k)return;c.dataset.k=k;c.className=k;c.textContent='';if(k)for(var i=0;i<16;i++){var g=document.createElement('i');g.style.left=(i*6.4+Math.random()*4)+'%';g.style.animationDelay=-Math.random()*9+'s';g.style.animationDuration=(.9+Math.random()*.6)+'s';c.appendChild(g)}}
+/* défilé et horloge volante : lancés à l'arrivée sur l'écran, arrêtés en le quittant */
+var scene='',sT=[],raf=0;
+function stoppe(){scene='';sT.forEach(clearTimeout);sT=[];cancelAnimationFrame(raf);raf=0;$('podium').textContent='';$('vols').textContent='';$('pub').textContent='';$('hor').style.background='';$('bulle').hidden=true}
+var PAS=3600,TRAV=7600;
+function defile(){var L=semaine(),H=innerHeight*.66,W=H/2.3;
+ function dis(n){var j=jour(n);if(!j)return;$('pub').textContent='';var b=document.createElement('b');b.textContent=quand(n)+' : '+j.nom;$('pub').appendChild(b);$('pub').appendChild(document.createTextNode(pioche('def',DEF)))}
+ if(calme()){dis(L[0]);var q=document.createElement('div'),y=document.createElement('div');q.className='mq';q.style.left=(innerWidth-W)/2+'px';colonne(y,jour(L[0]).p,W,H);q.appendChild(y);$('podium').appendChild(q);return}
+ L.forEach(function(n,i){sT.push(setTimeout(function(){var j=jour(n);if(!j)return;var q=document.createElement('div'),y=document.createElement('div'),s=i%2?-1:1,A=-W*1.2,Z=innerWidth+W*.2,M=(innerWidth-W)/2;q.className='mq';colonne(y,j.p,W,H);q.appendChild(y);$('podium').appendChild(q);
+  var P=[s>0?A:Z,M,M,s>0?Z:A].map(function(x){return 'translateX('+x+'px)'});
+  q.animate([{transform:P[0]},{transform:P[1],offset:.4},{transform:P[2],offset:.56},{transform:P[3]}],{duration:TRAV*.62,fill:'both'}).onfinish=function(){q.remove()};
+  sT.push(setTimeout(function(){dis(n)},700))},i*PAS+300))})}
+var COUL=['#5b3df5','#0a5fe0','#00784a','#c2185b','#b33a00'];
+function vole(){var j=jour(0);if(!j||!j.nom||calme())return;var S=Math.min(innerHeight*.36,260),V=j.p.slice(0,5).map(function(p,i){var e=piece(p);e.style.width=e.style.height=S+'px';$('vols').appendChild(e);return {e:e,x:Math.random()*(innerWidth-S),y:Math.random()*(innerHeight-S),u:(i%2?-1:1)*(70+Math.random()*60),v:(i%3?1:-1)*(55+Math.random()*50),a:0}}),t0=0,c=0,tc=0;
+ $('hor').style.background=COUL[0];
+ (function pas(t){if(nuit()){stoppe();return}raf=requestAnimationFrame(pas);if(!t)return;var dt=Math.min(.05,(t-(t0||t))/1000);t0=t;
+  V.forEach(function(o){o.x+=o.u*dt;o.y+=o.v*dt;var hx=0,hy=0,X=innerWidth-S,Y=innerHeight-S;if(o.x<0){o.x=0;o.u=Math.abs(o.u);hx=1}else if(o.x>X){o.x=X;o.u=-Math.abs(o.u);hx=1}if(o.y<0){o.y=0;o.v=Math.abs(o.v);hy=1}else if(o.y>Y){o.y=Y;o.v=-Math.abs(o.v);hy=1}
+   if((hx||hy)&&t-tc>2500){tc=t;c=(c+1)%COUL.length;$('hor').style.background=COUL[c]}
+   /* près d'un coin : la fête, comme sur les vieux lecteurs DVD */
+   if(hx&&(o.y<S*.12||o.y>Y-S*.12)||hy&&(o.x<S*.12||o.x>X-S*.12))confetti(o.x<X/2?20:innerWidth-20,o.y<Y/2?20:innerHeight-20,26);
+   o.a+=o.u*dt*.12;o.e.style.transform='translate('+o.x+'px,'+o.y+'px) rotate('+o.a+'deg)'})})()}
 function jour(n){var k=iso(plus(n)),r=null;(D&&Array.isArray(D.jours)?D.jours:[]).forEach(function(j){if(j&&j.dt===k)r=j});return r&&r.nom&&Array.isArray(r.p)?r:r?{hi:r.hi,lo:r.lo,pl:r.pl}:null}
 var quand=function(n){return n===0?'Aujourd\'hui':n===1?'Demain':JOURS[plus(n).getDay()]};
 function prochain(){for(var n=1;n<8;n++){var j=jour(n);if(j&&j.nom)return n}return -1}
 /* ---- rotation : jour, demain, semaine, horloge ---- */
 var ecran='jour',ordre=[],minuteur=0,pause=0;
 function heureMin(){var d=new Date();return d.getHours()*60+d.getMinutes()}
-function plan(){var m=heureMin(),L=nuit()?['horloge']:m<540?['jour']:m>=1200?['demain','semaine','horloge','jour']:['jour','demain','semaine','horloge'];
- return L.filter(function(e){return e==='demain'?prochain()>0:e==='semaine'?semaine().length>2:true})}
-function tous(){return ['jour','demain','semaine','horloge'].filter(function(e){return e==='demain'?prochain()>0:e==='semaine'?semaine().length>1:true})}
+function plan(){var m=heureMin(),L=nuit()?['horloge']:m<540?['jour']:m>=1200?['demain','defile','semaine','horloge','jour']:['jour','demain','defile','semaine','horloge'];
+ return L.filter(function(e){return e==='demain'?prochain()>0:e==='semaine'||e==='defile'?semaine().length>2:true})}
+function tous(){return ['jour','demain','defile','semaine','horloge'].filter(function(e){return e==='demain'?prochain()>0:e==='semaine'||e==='defile'?semaine().length>1:true})}
 function semaine(){var L=[],n,j;for(n=0;n<7;n++){j=jour(n);if(j&&j.nom)L.push(n)}return L}
-function duree(){return ecran===ordre[0]?40000:15000}
+function duree(){return ecran===ordre[0]?40000:ecran==='defile'?semaine().length*PAS+1800:ecran==='horloge'?25000:15000}
 function programme(ms){clearTimeout(minuteur);minuteur=setTimeout(suivant,ms)}
 function suivant(){if(!D)return;ordre=plan();var i=ordre.indexOf(ecran),e=ordre[(i+1)%ordre.length];pause=0;
  if(e!==ecran||ecran==='jour'&&vue)va(e);programme(ordre.length>1?duree():30000)}
-function va(e){ecran=e;vue=e==='demain'?Math.max(0,prochain()):0;var z=$(e==='semaine'?'sem':e==='horloge'?'hor':'jour');dessine();z.classList.remove('ec');void z.offsetWidth;z.classList.add('ec')}
+function va(e){ecran=e;vue=e==='demain'?Math.max(0,prochain()):0;var z=$(e==='semaine'?'sem':e==='horloge'?'hor':e==='defile'?'def':'jour');motCle='';stoppe();dessine();z.classList.remove('ec');void z.offsetWidth;z.classList.add('ec');arrive()}
+function arrive(){if(ecran==='semaine')chute($('cases').children,60);else if(!$('jour').hidden)chute($('toile').children,110)}
 /* un geste : on change d'écran, puis on laisse une minute avant de reprendre */
 function main_(e){pause=1;va(e);programme(60000)}
 function glisse(s){var L=tous(),i=L.indexOf(ecran);main_(L[(i+s+L.length)%L.length])}
@@ -184,16 +275,17 @@ function temps(j){return j&&j.hi!=null?(j.lo!=null?Math.round(j.lo)+'° / ':'')+
 function dSemaine(){var c=$('cases');c.textContent='';var L=semaine(),b=c.getBoundingClientRect(),w=Math.min(b.width/Math.max(1,L.length)-26,210),t=Math.max(70,Math.min(b.height*.6,w*2.4)),carre=innerHeight>innerWidth;
  L.forEach(function(n){var j=jour(n),B=document.createElement('button'),s=document.createElement('small'),T=document.createElement('div'),z=document.createElement('div'),N=document.createElement('b'),i=document.createElement('i');
   B.type='button';if(!n)B.className='auj';s.textContent=n?JOURS[plus(n).getDay()].slice(0,3)+'. '+plus(n).getDate():'Aujourd\'hui';T.className='t';carre?tenue(z,j.p,w,w):colonne(z,j.p,w,t);T.appendChild(z);N.textContent=j.nom;i.textContent=temps(j)+(j.pl?' ☂':'');
-  B.appendChild(s);B.appendChild(T);B.appendChild(N);B.appendChild(i);B.onclick=function(){pause=1;ecran=n?'demain':'jour';vue=n;dessine();programme(60000)};c.appendChild(B)})}
+  B.appendChild(s);B.appendChild(T);B.appendChild(N);B.appendChild(i);B.onclick=function(){pause=1;ecran=n?'demain':'jour';motCle='';vue=n;stoppe();dessine();arrive();programme(60000)};c.appendChild(B)})}
 function dHorloge(){var j=jour(0),d=new Date();$('hdate').textContent=JOURS[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()];$('hmeteo').textContent=j&&j.hi!=null?temps(j)+(j.pl?', pluie prévue':''):''}
 function points(){var L=tous(),p=$('points');p.hidden=L.length<2||!$('touche').hidden;p.textContent='';L.forEach(function(e){var s=document.createElement('span');if(e===ecran)s.className='ici';p.appendChild(s)})}
-function dessine(){if(!D)return;if(!minuteur){ordre=plan();ecran=ordre[0];vue=ecran==='demain'?prochain():0;programme(ordre.length>1?duree():30000)}
- $('lier').hidden=true;$('jour').hidden=ecran!=='jour'&&ecran!=='demain';$('sem').hidden=ecran!=='semaine';$('hor').hidden=ecran!=='horloge';bouton();
- if($('jour').hidden){document.body.className=amb(jour(0))+(nuit()?' nuit':'');bouton();if(ecran==='semaine')dSemaine();else dHorloge();horloge();return}
+function dessine(){if(!D)return;if(!minuteur){ordre=plan();ecran=ordre[0];vue=ecran==='demain'?prochain():0;programme(ordre.length>1?duree():30000);setTimeout(arrive,0)}
+ $('lier').hidden=true;$('jour').hidden=ecran!=='jour'&&ecran!=='demain';$('sem').hidden=ecran!=='semaine';$('hor').hidden=ecran!=='horloge';$('def').hidden=ecran!=='defile';$('fond').hidden=false;$('soleil').style.left=$('jour').hidden?'50%':'29%';decor($('jour').hidden?null:jour(vue));bouton();
+ if($('jour').hidden){document.body.className=amb(jour(0))+(nuit()?' nuit':'');bouton();if(ecran==='semaine')dSemaine();else if(ecran==='horloge')dHorloge();horloge();if(scene!==ecran){scene=ecran;if(ecran==='defile')defile();if(ecran==='horloge')vole()}return}
+ scene=ecran;
  var j=jour(vue),d=plus(vue),s=vue?0:prochain(),x=s>=0?jour(s):null,b=$('pose').getBoundingClientRect(),c=Math.min(b.width,b.height);
  document.body.className=amb(j)+(nuit()?' nuit':'');bouton();$('date').textContent=(vue?quand(vue)+', ':'')+(vue?JOURS[d.getDay()].toLowerCase():JOURS[d.getDay()])+' '+d.getDate()+' '+MOIS[d.getMonth()];
  var t=j&&j.nom?j.nom:'Rien de prévu';$('nom').textContent=t;$('nom').className=t.length>22?'long':'';
- $('mot').textContent=j&&j.nom?mot(j,vue):'Choisis ta tenue dans l\'appli';
+ var mk=ecran+vue+(j&&j.nom)+(j&&j.w?1:0);if(mk!==motCle){motCle=mk;motTxt=j&&j.nom?mot(j,vue):'Tout nu ? Choisis vite dans l\'appli'}$('mot').textContent=motTxt;
  $('temps').textContent=j&&j.hi!=null?(j.lo!=null?Math.round(j.lo)+'° le matin, ':'')+Math.round(j.hi)+'° au plus haut':'';
  tenue($('toile'),j&&j.nom?j.p:[],c,c);
  $('suite').hidden=!vue&&!x;if(vue||x){var m=Math.max(44,Math.min(innerHeight*.13,96));$('qd').textContent=vue?'Retour':quand(s);$('sn').textContent=x&&x.nom?x.nom:vue?'Voir aujourd\'hui':'';if(x&&x.nom)tenue($('mini'),x.p,m,m);else{$('mini').textContent='';$('mini').style.width=0}}
@@ -216,6 +308,8 @@ function lacher(){garde=false;met('gr-echo-garde','non');clearInterval(relance);
 $('touche').onclick=garder;$('garde').onclick=function(){garde?lacher():garder()};
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')verrouille()});
 
+$('toile').onclick=function(e){var p=e.target.closest('.pc');if(p)bulle(p,p.dataset.g)};
+$('nom').onclick=function(e){confetti(e.clientX||innerWidth*.7,e.clientY||innerHeight*.4,40)};
 $('suite').onclick=function(){main_(vue?'jour':'demain')};
 var dernier=iso(new Date());
 function horloge(){var d=new Date();$('heure').textContent=$('grand').textContent=d.getHours()+':'+pad(d.getMinutes());if(D&&$('lier').hidden)document.body.classList.toggle('nuit',nuit());if(iso(d)!==dernier){dernier=iso(d);ecran='jour';vue=0;charge()}
