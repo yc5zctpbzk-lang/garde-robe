@@ -411,7 +411,9 @@ const T=[
 [49,'Camel et sauge','Bureau',[82,19,42,64],'Le sauge près du visage pour tes yeux, la veste par-dessus.'],
 [67,'Gris large et marine','Bureau',[85,20,93,64,48],'Marine près du visage, pantalon à pli fluide : habillé sans être strict.'],
 [68,'Gris large et sauge','Coupe large',[19,93,59,47],'Le sauge fait ressortir tes yeux, le gris reste discret.'],
-[69,'Gris large et camel','Bureau',[10,22,93,66,48],'Chemise blanche, gilet camel et cuir cognac : chaleureux.']
+[69,'Gris large et camel','Bureau',[10,22,93,66,48],'Chemise blanche, gilet camel et cuir cognac : chaleureux.'],
+ [71,'Dîner chic à la maison','Soirée',[9,21,76,64],'Polo rentré, gilet kaki ouvert : le noir fait ressortir le rouille, le kaki tes yeux.'],
+ [72,'Velours noir et carreaux','Soirée',[12,1,45,64],'Chemise ouverte sur le t-shirt gris, ou fermée et rentrée pour faire plus habillé.']
 ];
 let SEED={};try{SEED={"looks": {"51": {"name": "Col roulé chic", "occ": "Soirée", "p": [87, 76, 66, 48, 7]}}, "plan": {"2026-12-21": {"k": 25, "r": "Pluie et moins de 10° : imper long, boots en cuir et bonnet.", "wx": {"m": "7° / 9°, pluie", "rain": true, "tmax": 9, "tmin": 7, "wind": false}}, "2026-12-22": {"k": 39, "r": "Averses possibles : imper par-dessus, chukka en cuir (pas de daim), ton sur ton vert pour tes yeux.", "wx": {"m": "6° / 8°, petite pluie", "rain": true, "tmax": 8, "tmin": 6, "wind": false}}, "2026-12-23": {"k": 51, "r": "Froid et sec : favorite, col roulé et caban en laine.", "wx": {"m": "5° / 8°, sec", "rain": false, "tmax": 8, "tmin": 5, "wind": false}}, "2026-12-24": {"k": 14, "r": "Un peu plus doux : bordeaux et camel avec la Detroit, chaleureux pour le réveillon.", "wx": {"m": "7° / 10°, sec", "rain": false, "tmax": 10, "tmin": 7, "wind": false}}, "2026-12-25": {"k": 19, "r": "Noël au sec : favorite, chemise blanche, caban et chelsea en daim.", "wx": {"m": "10° / 11°, sec", "rain": false, "tmax": 11, "tmin": 10, "wind": false}}}};if(!localStorage.getItem('gr-seeded')){if(!localStorage.getItem('gr-looks'))localStorage.setItem('gr-looks',JSON.stringify(SEED.looks));if(!localStorage.getItem('gr-plan'))localStorage.setItem('gr-plan',JSON.stringify(SEED.plan));localStorage.setItem('gr-seeded','1')}}catch(e){}
 const I0=JSON.parse(JSON.stringify(I)),T0=JSON.parse(JSON.stringify(T));
@@ -593,7 +595,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sy]');if(!b)return;
  if(b.dataset.sy==='set')nav('reglages');else if(b.dataset.sy==='in')login();else if(b.dataset.sy==='cin')codeIn();else if(b.dataset.sy==='cout')codeOut();else if(b.dataset.sy==='out')FA.signOut(AU);else syncNow()});
 const LIVE='https://claude.ai/artifact/1kXXAqNuNPsy4wfZRwSbdE';
-let SYT={};const VER='28/12/2026';
+let SYT={};const VER='31/12/2026';
 function syncUI(){const T={local:FB?'Tes données sont enregistrées sur cet appareil seulement.':'Tes données sont enregistrées sur cet appareil (la synchro entre appareils arrive bientôt).',wait:'Synchronisation…',ok:'☁ Synchronisé sur tous tes appareils',err:'Hors connexion : tes changements seront envoyés plus tard.',
   den:"Accès refusé par les règles Firestore : tes changements restent sur cet appareil. Ton uid : "+(USER?USER.uid:'')};
  ['sync','sync2'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.dataset.s=SYNC;el.textContent=(T[SYNC]||'')+(SMSG?' '+SMSG:'');
