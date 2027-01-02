@@ -1,4 +1,6 @@
-# Ma garde-robe
+# Style (ancien nom : Ma garde-robe)
+
+L’adresse reste `/garde-robe/` : le widget, l’Echo, le planner et le planning du dimanche s’en servent.
 
 Page statique (HTML, CSS et JavaScript sans dépendance), hébergée sur GitHub Pages.
 

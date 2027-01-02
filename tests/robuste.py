@@ -45,18 +45,18 @@ def main(n):
             r = random.Random(g); random.seed(g); s = donnees(r); p = ouvre(b, s); etape = "démarrage"
             try:
                 assert p.evaluate("window.GR_OK===1"), "pas démarrée"; assert p.locator("#week .wd").count() >= 3, "semaine vide"; assert p.locator("#chips button").count() == 8, "filtres absents"
-                etape = "réglages"; p.click("#gear", timeout=6000); assert "Réglages" in p.inner_text("#zc"); p.keyboard.press("Escape"); p.wait_for_timeout(60)
+                etape = "réglages"; p.evaluate("location.hash='reglages'"); p.wait_for_timeout(80); assert "Réglages" in p.inner_text("#zc"); p.keyboard.press("Escape"); p.wait_for_timeout(60)
                 etape = "changer"; p.locator("[data-ch]").first.click(timeout=6000); p.locator("#wpr [data-k]").last.click(timeout=6000); p.wait_for_timeout(40)
                 if p.locator("[data-q=both]").is_visible(): p.click("[data-q=both]")
-                etape = "tenue"; p.locator("#looks .card").first.click(timeout=6000); p.click("[data-sh]", timeout=6000); p.keyboard.press("Escape"); p.wait_for_timeout(60)
-                etape = "pièce"; p.evaluate("document.getElementById(\"toast\").hidden=true"); p.locator("#cat .it").nth(2).click(timeout=6000); p.keyboard.press("Escape")
+                etape = "tenue"; p.evaluate("location.hash='tenues'"); p.wait_for_timeout(60); p.locator("#looks .card").first.click(timeout=6000); p.click("[data-sh]", timeout=6000); p.keyboard.press("Escape"); p.wait_for_timeout(60)
+                etape = "pièce"; p.evaluate("location.hash='pieces'"); p.wait_for_timeout(60); p.evaluate("document.getElementById(\"toast\").hidden=true"); p.locator("#cat .it").nth(2).click(timeout=6000); p.keyboard.press("Escape")
                 assert not p.erreurs, p.erreurs[0]
             except Exception as e:
                 rate += 1; print(f"ÉCHEC graine {g}, {etape} : {str(e)[:260]} {p.erreurs[:1]}")
             p.context.close()
         h = open(os.path.join(ICI, "index.html"), encoding="utf-8").read()
         p = ouvre(b, {}, h.replace("essai('annonces',()=>{", "essai('annonces',()=>{throw Error('panne voulue');"))
-        ok = p.locator("#week .wd").count() >= 3 and not p.locator("#grko").count(); p.click("#gear"); ok = ok and "panne voulue" in p.inner_text("#zc"); rate += not ok; print("une zone en panne, le reste marche :", ok)
+        ok = p.locator("#week .wd").count() >= 3 and not p.locator("#grko").count(); p.evaluate("location.hash='reglages'"); p.wait_for_timeout(80); ok = ok and "panne voulue" in p.inner_text("#zc"); rate += not ok; print("une zone en panne, le reste marche :", ok)
         p = ouvre(b, {}, h.replace("window.GR_OK=1;", "throw Error('arrêt voulu');"))
         ok = p.locator("#grko").is_visible() and "arrêt voulu" in p.inner_text("#grko"); rate += not ok; print("arrêt complet, message affiché :", ok); b.close()
     print(n, "ouvertures,", rate, "échec(s)"); return rate
