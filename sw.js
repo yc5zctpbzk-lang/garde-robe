@@ -1,4 +1,4 @@
-const C='gr-v19',CDN='https://www.gstatic.com/firebasejs/',V=CDN+'13.5.1/';
+const C='gr-v20',CDN='https://www.gstatic.com/firebasejs/',V=CDN+'13.5.1/';
 const SHELL=['./','index.html','echo.html','manifest.webmanifest','icon-192.png'];
 /* On reprend les images déjà en cache dans l'ancienne version : elles restent visibles hors connexion. */
 async function keep(c){for(const k of await caches.keys()){if(k===C||!k.startsWith('gr-'))continue;const o=await caches.open(k);
